@@ -56,12 +56,73 @@ class ConnectorCommissionServiceTest extends TestCase
         config(['connectors.default_commission_rate' => 1.5]);
 
         $connectorUser = $this->connectorUser(null);
-        $lead = LoanLead::factory()->create(['connector_id' => $connectorUser->id, 'loan_amount' => 200000]);
+        $lead = LoanLead::factory()->create([
+            'connector_id' => $connectorUser->id,
+            'loan_amount' => 200000,
+            'loan_type' => 'gold_loan',
+        ]);
 
         $rows = $this->service()->accrueForLead($lead);
 
         $this->assertSame(3000.0, (float) $rows[0]->commission_amount);
         $this->assertSame(1.5, (float) $rows[0]->commission_rate);
+    }
+
+    /**
+     * @return array<string, array{string, float}>
+     */
+    public static function defaultRatesByLoanType(): array
+    {
+        return [
+            'personal' => ['personal', 1.00],
+            'business' => ['business', 1.00],
+            'car' => ['auto', 1.00],
+            'mortgage/lap' => ['loan_against_property', 0.60],
+            'home (fallback)' => ['home', 0.30],
+            'other (fallback)' => ['gold_loan', 0.30],
+        ];
+    }
+
+    /**
+     * @dataProvider defaultRatesByLoanType
+     */
+    public function test_uses_the_per_loan_type_default_rate(string $loanType, float $expectedRate): void
+    {
+        config([
+            'connectors.default_commission_rate' => 0.30,
+            'connectors.default_commission_rates' => [
+                'personal' => 1.00,
+                'business' => 1.00,
+                'auto' => 1.00,
+                'loan_against_property' => 0.60,
+            ],
+        ]);
+
+        $connectorUser = $this->connectorUser(null);
+        $lead = LoanLead::factory()->create([
+            'connector_id' => $connectorUser->id,
+            'loan_amount' => 1000000,
+            'loan_type' => $loanType,
+        ]);
+
+        $rows = $this->service()->accrueForLead($lead);
+
+        $this->assertSame($expectedRate, (float) $rows[0]->commission_rate);
+        $this->assertSame(round(1000000 * $expectedRate / 100, 2), (float) $rows[0]->commission_amount);
+    }
+
+    public function test_connector_own_rate_overrides_the_loan_type_default(): void
+    {
+        $connectorUser = $this->connectorUser(2.0);
+        $lead = LoanLead::factory()->create([
+            'connector_id' => $connectorUser->id,
+            'loan_amount' => 100000,
+            'loan_type' => 'personal',
+        ]);
+
+        $rows = $this->service()->accrueForLead($lead);
+
+        $this->assertSame(2.0, (float) $rows[0]->commission_rate);
     }
 
     public function test_is_a_noop_when_the_lead_has_no_connector(): void

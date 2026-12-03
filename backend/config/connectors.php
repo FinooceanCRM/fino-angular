@@ -14,7 +14,19 @@ return [
     | config/affiliates.php, matching the column's decimal(5,2) precision.
     |
     */
-    'default_commission_rate' => (float) env('CONNECTOR_DEFAULT_COMMISSION_RATE', 20.00),
+    'default_commission_rate' => (float) env('CONNECTOR_DEFAULT_COMMISSION_RATE', 0.30),
+
+    /*
+    | Per-loan-type default rate (percentage of the disbursed amount), used
+    | when the connector has no commission_rate of their own. Loan types not
+    | listed here fall back to default_commission_rate above.
+    */
+    'default_commission_rates' => [
+        'personal' => (float) env('CONNECTOR_RATE_PERSONAL', 1.00),
+        'business' => (float) env('CONNECTOR_RATE_BUSINESS', 1.00),
+        'auto' => (float) env('CONNECTOR_RATE_CAR', 1.00),
+        'loan_against_property' => (float) env('CONNECTOR_RATE_LAP', 0.60),
+    ],
 
     /*
     |--------------------------------------------------------------------------

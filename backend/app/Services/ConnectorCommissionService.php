@@ -64,9 +64,14 @@ class ConnectorCommissionService extends BaseService
             return [];
         }
 
+        $loanType = $lead->loan_type instanceof \BackedEnum ? $lead->loan_type->value : (string) $lead->loan_type;
+
         $baseRate = $connector->commission_rate !== null
             ? (float) $connector->commission_rate
-            : (float) config('connectors.default_commission_rate');
+            : (float) config(
+                "connectors.default_commission_rates.{$loanType}",
+                config('connectors.default_commission_rate'),
+            );
         $baseAmount = round((float) $lead->loan_amount * $baseRate / 100, 2);
 
         $level0 = ConnectorCommission::query()->create([
