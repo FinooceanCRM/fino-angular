@@ -17,10 +17,13 @@ return new class extends Migration
 
     public function down(): void
     {
+        // MySQL/MariaDB let the referral foreign key rely on a composite index,
+        // so make sure it has its own before dropping them.
+        if (! Schema::hasIndex('connectors', 'connectors_referred_by_index')) {
+            Schema::table('connectors', fn (Blueprint $table) => $table->index('referred_by_connector_id', 'connectors_referred_by_index'));
+        }
+
         Schema::table('connectors', function (Blueprint $table): void {
-            // MySQL/MariaDB let the referral foreign key rely on a composite index,
-            // so give it its own before dropping them.
-            $table->index('referred_by_connector_id', 'connectors_referred_by_index');
             $table->dropIndex('connectors_parent_status_index');
             $table->dropIndex('connectors_parent_joined_index');
         });
