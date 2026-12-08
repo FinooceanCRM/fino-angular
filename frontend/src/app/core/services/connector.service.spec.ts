@@ -93,6 +93,10 @@ const networkMember: ConnectorNetworkMember = {
   status_label: 'Active',
   status_colour: 'success',
   joined_at: '2026-01-02T00:00:00Z',
+  designation_level: 1,
+  designation: 'Connector',
+  network_size: 0,
+  connector_code: 'CON00043',
 };
 
 const commission: ConnectorCommission = {

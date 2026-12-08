@@ -65,11 +65,12 @@ import { ReasonDialogComponent } from '@shared/components/reason-dialog.componen
 import { StatusPillComponent } from '@shared/components/status-pill.component';
 import { TimelineComponent } from '@shared/components/timeline.component';
 import { VoyageProgressComponent, VoyageStage } from '@shared/components/voyage-progress.component';
+import { LoanTypePipe } from '@shared/pipes/loan-type.pipe';
 
 @Component({
   selector: 'app-lead-detail',
   standalone: true,
-  imports: [
+  imports: [LoanTypePipe, 
     CurrencyPipe,
     DatePipe,
     EntityHeaderComponent,

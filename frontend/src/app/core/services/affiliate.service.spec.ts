@@ -61,7 +61,7 @@ const profile: AffiliateProfile = {
 const dashboard: AffiliateDashboard = {
   welcome: { headline: 'Welcome back, Affiliate One.', message: 'This is your independent affiliate workspace.' },
   user: { id: 42, name: 'Affiliate One', email: 'affiliate1@finoocean.test', phone: null, member_since: null },
-  referral: { code: 'AFF1000A', link: 'http://localhost:4200/ref/AFF1000A' },
+  referral: { code: 'AFF1000A', link: 'http://localhost:4200/refer/AFF1000A' },
   totals: {
     referral_count: 3,
     converted_count: 1,

@@ -8,6 +8,7 @@
       mat-list-item
       [routerLink]="item.link"
       routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: isParent(item.link) }"
       class="sidebar-nav__item"
       [matTooltip]="collapsed() ? item.label : ''"
       matTooltipPosition="right"
@@ -32,6 +33,7 @@
       mat-list-item
       [routerLink]="item.link"
       routerLinkActive="active-link"
+      [routerLinkActiveOptions]="{ exact: isParent(item.link) }"
       class="sidebar-nav__item"
       [matTooltip]="collapsed() ? item.label : ''"
       matTooltipPosition="right"

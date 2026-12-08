@@ -80,6 +80,7 @@
   height: 40px;
   width: 100%;
   max-width: 420px;
+  min-width: 0; // shrink before the account menu is pushed off the bar
   margin-inline: var(--app-space-4);
   cursor: pointer;
 

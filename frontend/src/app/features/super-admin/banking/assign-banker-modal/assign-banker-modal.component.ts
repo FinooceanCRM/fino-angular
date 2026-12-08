@@ -16,7 +16,7 @@ export interface AssignBankerModalData {
   bankers: UserSummary[];
 }
 
-/** Banker assignment interface — resolves with the chosen banker, or `null` to unassign. */
+/** Banker assignment interface — resolves with the chosen banker. */
 @Component({
   selector: 'app-assign-banker-modal',
   standalone: true,

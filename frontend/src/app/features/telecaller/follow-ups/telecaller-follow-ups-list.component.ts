@@ -138,6 +138,9 @@ const PRIORITY_COLOUR: Record<string, string> = { high: 'warn', medium: 'accent'
   `,
   styles: [
     `
+      :host {
+        display: block;
+      }
       .follow-ups__applicant {
         display: block;
         font-size: 0.8rem;
@@ -147,6 +150,8 @@ const PRIORITY_COLOUR: Record<string, string> = { high: 'warn', medium: 'accent'
         color: var(--mat-sys-error);
       }
       .follow-ups__filters {
+        max-width: 100%;
+        overflow-x: auto; /* the toggles scroll, not the page */
         margin-bottom: var(--app-space-4);
       }
       .follow-ups__calendar-title {

@@ -1,0 +1,298 @@
+<section
+  #host
+  class="tree"
+  [class.tree--fullscreen]="isFullscreen()"
+  [class.tree--compact]="compact()"
+  [style.--tree-height]="height()"
+  aria-label="Network hierarchy"
+>
+  <!-- ───────── toolbar ───────── -->
+  <header class="tree__toolbar" data-no-pan>
+    <div class="tree__search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        placeholder="Search by name or connector ID"
+        aria-label="Search connectors by name or ID"
+        [ngModel]="term()"
+        (ngModelChange)="onTerm($event)"
+        (focus)="resultsOpen.set(filtersActive() && results().length > 0)"
+        autocomplete="off"
+      />
+      @if (searching()) {
+        <mat-spinner diameter="16" />
+      }
+    </div>
+
+    <button
+      type="button"
+      class="chip-btn"
+      [class.chip-btn--on]="filtersOpen() || filtersActive()"
+      (click)="filtersOpen.set(!filtersOpen())"
+      aria-label="Toggle filters"
+      [attr.aria-expanded]="filtersOpen()"
+    >
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      <span>Filters</span>
+    </button>
+
+    <span class="tree__spacer"></span>
+
+    <div class="tool-group" role="group" aria-label="Branch controls">
+      <button type="button" class="tool" (click)="expandAll()" [disabled]="busy() || loading()" matTooltip="Expand all (up to 300 connectors)">
+        <mat-icon aria-hidden="true">unfold_more</mat-icon><span class="tool__label">Expand all</span>
+      </button>
+      <button type="button" class="tool" (click)="collapseAll()" [disabled]="busy() || loading()" matTooltip="Collapse all branches">
+        <mat-icon aria-hidden="true">unfold_less</mat-icon><span class="tool__label">Collapse</span>
+      </button>
+    </div>
+
+    <div class="tool-group" role="group" aria-label="Tree view controls">
+      <button type="button" class="tool tool--icon" (click)="fit()" matTooltip="Fit network to screen" aria-label="Fit network to screen">
+        <mat-icon>fit_screen</mat-icon>
+      </button>
+      <button type="button" class="tool tool--icon" (click)="reset()" matTooltip="Reset position" aria-label="Reset tree position">
+        <mat-icon>center_focus_strong</mat-icon>
+      </button>
+      @if (showWorkspaceLink()) {
+        <button type="button" class="tool tool--icon" (click)="openWorkspace.emit()" matTooltip="Open full workspace" aria-label="Open network workspace">
+          <mat-icon>open_in_new</mat-icon>
+        </button>
+      }
+      <button type="button" class="tool tool--icon" (click)="toggleFullscreen()" [matTooltip]="isFullscreen() ? 'Exit full screen' : 'Full screen'" [attr.aria-label]="isFullscreen() ? 'Exit full screen' : 'Enter full screen'">
+        <mat-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (filtersOpen()) {
+    <div class="tree__filters" data-no-pan>
+      <label>
+        <span>Designation</span>
+        <select [ngModel]="designationFilter()" (ngModelChange)="onFilter('designation', $event)">
+          <option value="">All designations</option>
+          @for (d of designations(); track d.level) {
+            <option [value]="d.level">L{{ d.level }} · {{ d.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Account status</span>
+        <select [ngModel]="statusFilter()" (ngModelChange)="onFilter('status', $event)">
+          <option value="">All statuses</option>
+          @for (s of statusOptions; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+      @if (!adminMode()) {
+        <label>
+          <span>Generation</span>
+          <select [ngModel]="generationFilter()" (ngModelChange)="onFilter('generation', $event)">
+            <option value="">Any generation</option>
+            @for (g of generationOptions(); track g) {
+              <option [value]="g">Generation {{ g }}</option>
+            }
+          </select>
+        </label>
+      }
+      @if (filtersActive()) {
+        <button type="button" class="link-btn" (click)="clearFilters()">Clear all</button>
+      }
+    </div>
+  }
+
+  <!-- ───────── canvas ───────── -->
+  <div
+    #viewport
+    class="tree__viewport"
+    [class.tree__viewport--panning]="panning()"
+    [style.height]="isFullscreen() ? '100%' : height()"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    (wheel)="onWheel($event)"
+  >
+    <div class="tree__canvas" [style.transform]="transform()" [style.width.px]="canvasSize().w" [style.height.px]="canvasSize().h">
+      <!-- generation lanes: position in the network, not leadership -->
+      @for (lane of layout().lanes; track lane.depth) {
+        <div class="lane" [style.top.px]="lane.y - 16" [style.height.px]="nodeH + 32" [style.width.px]="canvasSize().w">
+          <span class="lane__tag">{{ laneLabel(lane.depth) }}</span>
+        </div>
+      }
+
+      <svg class="tree__links" [attr.width]="canvasSize().w" [attr.height]="canvasSize().h" aria-hidden="true">
+        @for (link of layout().links; track link.key) {
+          <path [attr.d]="link.d" />
+        }
+      </svg>
+
+      @for (n of layout().nodes; track trackNode($index, n)) {
+        @if (n.kind === 'more') {
+          <button
+            type="button"
+            class="more"
+            [style.left.px]="n.x - nodeW / 2"
+            [style.top.px]="n.y"
+            [style.width.px]="nodeW"
+            [style.height.px]="nodeH"
+            [disabled]="n.state.loading"
+            (click)="openMore(n)"
+          >
+            @if (n.state.loading) {
+              <mat-spinner diameter="18" />
+            } @else {
+              <mat-icon aria-hidden="true">add_circle</mat-icon>
+            }
+            <strong>Load more</strong>
+            <small>{{ n.state.total - n.state.childIds.length }} more connectors</small>
+          </button>
+        } @else if (n.state.virtual) {
+          <div class="virtual" [style.left.px]="n.x - nodeW / 2" [style.top.px]="n.y + nodeH / 2 - 22" [style.width.px]="nodeW">
+            <mat-icon aria-hidden="true">hub</mat-icon>
+            <span>{{ n.state.data.name }}</span>
+            <small>{{ n.state.total }} networks</small>
+          </div>
+        } @else {
+          <div
+            class="node lv-{{ n.state.data.designation_level }}"
+            [class.node--root]="isRoot(n)"
+            [class.node--selected]="selectedId() === n.id"
+            [class.node--hit]="highlightId() === n.id"
+            [class.node--dim]="dimmed(n)"
+            [class.node--inactive]="!n.state.data.is_active"
+            [style.left.px]="n.x - nodeW / 2"
+            [style.top.px]="n.y"
+            [style.width.px]="nodeW"
+            [style.height.px]="nodeH"
+          >
+            <button
+              type="button"
+              class="node__body"
+              (click)="select(n)"
+              [attr.aria-label]="n.state.data.name + ', ' + n.state.data.designation + ', ' + n.state.data.direct_count + ' direct, ' + n.state.data.network_size + ' in network'"
+            >
+              <span class="node__top">
+                <span class="avatar" aria-hidden="true">{{ initials(n.state.data.name) }}</span>
+                <span class="node__id">
+                  <span class="node__name">{{ isRoot(n) ? 'You' : n.state.data.name }}</span>
+                  <span class="node__code">{{ isRoot(n) ? n.state.data.name : n.state.data.connector_code }}</span>
+                </span>
+                <span
+                  class="status"
+                  [class.status--on]="n.state.data.is_active"
+                  [matTooltip]="n.state.data.is_active ? 'Active' : 'Not active (' + n.state.data.status.replace('_', ' ') + ')'"
+                  [attr.aria-label]="n.state.data.is_active ? 'Active' : 'Inactive'"
+                ></span>
+              </span>
+
+              <span class="node__tags">
+                <span class="designation" [matTooltip]="'Leadership level ' + n.state.data.designation_level + ' of 6'">
+                  <b>L{{ n.state.data.designation_level }}</b>{{ n.state.data.designation }}
+                </span>
+                @if (!isRoot(n)) {
+                  <span class="gen" matTooltip="Generation below you">Gen {{ n.depth }}</span>
+                }
+              </span>
+
+              <span class="node__stats">
+                <span><mat-icon aria-hidden="true">person_add_alt</mat-icon>{{ n.state.data.direct_count }} direct</span>
+                <span><mat-icon aria-hidden="true">groups</mat-icon>{{ n.state.data.network_size }} total</span>
+              </span>
+            </button>
+
+            @if (n.state.data.has_children) {
+              <button
+                type="button"
+                class="toggle"
+                data-no-pan
+                (click)="toggle(n.id)"
+                [attr.aria-expanded]="n.state.expanded"
+                [attr.aria-label]="(n.state.expanded ? 'Collapse ' : 'Expand ') + n.state.data.name"
+              >
+                @if (n.state.loading) {
+                  <mat-spinner diameter="14" />
+                } @else {
+                  <mat-icon>{{ n.state.expanded ? 'remove' : 'add' }}</mat-icon>
+                }
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <!-- search results / filter matches -->
+    @if (resultsOpen()) {
+      <div class="results" data-no-pan role="listbox" aria-label="Search results">
+        <div class="results__head">
+          <span>{{ resultsTotal() }} {{ resultsTotal() === 1 ? 'match' : 'matches' }}</span>
+          <button type="button" class="link-btn" (click)="resultsOpen.set(false)">Close</button>
+        </div>
+        @for (r of results(); track r.id) {
+          <button type="button" class="result" role="option" (click)="reveal(r)">
+            <span class="avatar avatar--sm" aria-hidden="true">{{ initials(r.name) }}</span>
+            <span class="result__text">
+              <strong>{{ r.name }}</strong>
+              <small>{{ r.connector_code }} · {{ r.designation }}@if (r.generation) { · Gen {{ r.generation }} }</small>
+            </span>
+            <span class="status" [class.status--on]="r.is_active"></span>
+          </button>
+        } @empty {
+          <p class="results__empty">No connectors match these filters.</p>
+        }
+        @if (resultsTotal() > results().length) {
+          <p class="results__more">Showing {{ results().length }} of {{ resultsTotal() }} — refine your search to narrow down.</p>
+        }
+      </div>
+    }
+
+    <!-- state overlays -->
+    @if (loading()) {
+      <div class="overlay" role="status">
+        <mat-spinner diameter="32" />
+        <p>Loading your network…</p>
+      </div>
+    } @else if (error()) {
+      <div class="overlay" role="alert">
+        <mat-icon class="overlay__icon overlay__icon--error">error_outline</mat-icon>
+        <p>{{ error() }}</p>
+        <button type="button" class="btn" (click)="init()">Try again</button>
+      </div>
+    } @else if (layout().nodes.length === 1 && !adminMode() && !states().get(rootId()!)?.data?.has_children) {
+      <div class="overlay overlay--empty" data-no-pan>
+        <mat-icon class="overlay__icon">diversity_3</mat-icon>
+        <h3>Your network starts here</h3>
+        <p>No connectors have joined under you yet. Invite your first connector to begin building your team.</p>
+        <button type="button" class="btn btn--primary" (click)="inviteRequested.emit()">
+          <mat-icon aria-hidden="true">person_add</mat-icon> Invite connector
+        </button>
+      </div>
+    }
+
+    @if (busy()) {
+      <div class="busy" role="status"><mat-spinner diameter="14" /> Working…</div>
+    }
+
+    @if (notice(); as message) {
+      <div class="notice" data-no-pan role="status">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="notice.set(null)" aria-label="Dismiss"><mat-icon>close</mat-icon></button>
+      </div>
+    }
+
+    <!-- legend + zoom -->
+    <div class="legend" data-no-pan aria-hidden="true">
+      <span><i class="legend__chip"></i> Designation (leadership)</span>
+      <span><i class="legend__gen"></i> Generation (network position)</span>
+    </div>
+
+    <div class="zoom" data-no-pan>
+      <button type="button" (click)="zoomBy(1.2)" aria-label="Zoom in"><mat-icon>add</mat-icon></button>
+      <span aria-live="polite">{{ zoomPercent() }}%</span>
+      <button type="button" (click)="zoomBy(1 / 1.2)" aria-label="Zoom out"><mat-icon>remove</mat-icon></button>
+    </div>
+  </div>
+</section>

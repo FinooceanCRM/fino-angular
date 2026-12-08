@@ -1,5 +1,5 @@
 <div [formGroup]="form()" class="pd-form__section">
-  <h3 class="pd-form__section-title">APPLICANTE EMPLOYMENT / BUSINESS INFORMATION</h3>
+  <h3 class="pd-form__section-title">APPLICANT EMPLOYMENT / BUSINESS INFORMATION</h3>
   <div class="pd-form__grid">
         <mat-form-field appearance="outline">
           <mat-label>Type of Customer</mat-label>
@@ -40,7 +40,7 @@
         }
   </div>
   @if (pdVisible([{ field: 'Type_of_Work_Contract', value: 'Regular' }])) {
-  <h3 class="pd-form__section-title">APPLICANTE EMPLOYER / COMPANY INFORMATION</h3>
+  <h3 class="pd-form__section-title">APPLICANT EMPLOYER / COMPANY INFORMATION</h3>
   <div class="pd-form__grid">
           <mat-form-field appearance="outline">
             <mat-label>Current Employer/Company Name</mat-label>
@@ -49,7 +49,7 @@
   </div>
   }
   @if (pdVisible([{ field: 'Type_of_Work_Contract', value: 'Contract Basis' }]) || pdVisible([{ field: 'LOAN_TYPE', value: 'Personal Loan' }, { field: 'Type_of_Customer', value: 'If Salaried' }])) {
-  <h3 class="pd-form__section-title">APPLICANTE COMPANY / EMPLOYER INFORMATION</h3>
+  <h3 class="pd-form__section-title">APPLICANT COMPANY / EMPLOYER INFORMATION</h3>
   <div class="pd-form__grid">
         @if (pdVisible([{ field: 'Type_of_Work_Contract', value: 'Contract Basis' }])) {
           <mat-form-field appearance="outline">

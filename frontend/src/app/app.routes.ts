@@ -14,6 +14,8 @@ export const routes: Routes = [
         (m) => m.PrivacyPolicyComponent,
       ),
   },
+  // Affiliate links were once issued as /ref/CODE; keep those working.
+  { path: 'ref/:code', redirectTo: 'refer/:code' },
   {
     // Public referral landing (Phase 8) — a marketing surface, not part of
     // the authenticated SPA. Declared before the shell-wrapped route below

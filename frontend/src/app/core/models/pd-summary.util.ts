@@ -36,7 +36,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
       { key: "Mother_s_maiden_Name", label: "Mother's maiden Name" },
       { key: "Age", label: "Age" },
       { key: "Marital_Status", label: "Marital Status" },
-      { key: "RESSIDENCIAL_TYPE", label: "RESSIDENCIAL TYPE" },
+      { key: "RESSIDENCIAL_TYPE", label: "RESIDENTIAL TYPE" },
       { key: "ANY_OTHER_SPECIFY", label: "ANY OTHER SPECIFY" },
       { key: "Caste_Category", label: "Caste Category" },
       { key: "General_Caste", label: "General Caste" },
@@ -47,15 +47,15 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE PERSONAL ADDRESS",
+    title: "APPLICANT PERSONAL ADDRESS",
     fields: [
       { key: "Type_of_Current_Resident", label: "Type of Current Resident" },
-      { key: "SINCE_RESSIBENT", label: "SINCE RESSIBENT" },
+      { key: "SINCE_RESSIBENT", label: "RESIDENT SINCE" },
       { key: "Landmark", label: "Landmark" },
     ],
   },
   {
-    title: "APPLICANTE EMPLOYMENT / BUSINESS INFORMATION",
+    title: "APPLICANT EMPLOYMENT / BUSINESS INFORMATION",
     fields: [
       { key: "Type_of_Customer", label: "Type of Customer" },
       { key: "EMPLOYER_TYPE", label: "EMPLOYER TYPE" },
@@ -64,7 +64,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE SALARY TYPE & BANK DETAILS",
+    title: "APPLICANT SALARY TYPE & BANK DETAILS",
     fields: [
       { key: "Type_Salary", label: "Type Salary" },
       { key: "Bank_Salary", label: "Bank Salary" },
@@ -83,7 +83,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE OTHER INCOME SOURCE INFORMATION",
+    title: "APPLICANT OTHER INCOME SOURCE INFORMATION",
     fields: [
       { key: "Total_Income_from_other_source_salaried", label: "Total Income from other source" },
       { key: "Source_name_salaried", label: "Source name" },
@@ -98,13 +98,13 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE EMPLOYER / COMPANY INFORMATION",
+    title: "APPLICANT EMPLOYER / COMPANY INFORMATION",
     fields: [
       { key: "Current_Employer_Company_Name", label: "Current Employer/Company Name" },
     ],
   },
   {
-    title: "APPLICANTE COMPANY / EMPLOYER INFORMATION",
+    title: "APPLICANT COMPANY / EMPLOYER INFORMATION",
     fields: [
       { key: "Employer_Name", label: "Employer Name" },
       { key: "Date_of_Joining_1", label: "Date of Joining" },
@@ -127,7 +127,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE PROFESSION INFORMATION",
+    title: "APPLICANT PROFESSION INFORMATION",
     fields: [
       { key: "Profession_Type", label: "Profession Type" },
       { key: "PROFESSIONAL_CERTIFICATE", label: "PROFESSIONAL CERTIFICATE" },
@@ -135,7 +135,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE PROFESSIONAL INCORPORATION & INCOME INFORMATION",
+    title: "APPLICANT PROFESSIONAL INCORPORATION & INCOME INFORMATION",
     fields: [
       { key: "Date_of_Incorporation_DD_MM_YY", label: "Date of Incorporation DD/MM/YY" },
       { key: "Type_of_Professional_License", label: "Type of Professional License" },
@@ -151,7 +151,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE PROFESSION OFFICE INFORMATION",
+    title: "APPLICANT PROFESSION OFFICE INFORMATION",
     fields: [
       { key: "OFFICE_Premises_Type", label: "OFFICE Premises Type" },
       { key: "OTHER_SPECIFY_2", label: "OTHER SPECIFY" },
@@ -200,7 +200,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE's BUSINESS & PARTNER INFORMATION",
+    title: "APPLICANT's BUSINESS & PARTNER INFORMATION",
     fields: [
       { key: "Nature_of_Business", label: "Nature of Business" },
       { key: "BUSINESS_CATEGORY", label: "BUSINESS CATEGORY" },
@@ -212,7 +212,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE BUSINESS INCORPORATION & INCOME INFORMATION",
+    title: "APPLICANT BUSINESS INCORPORATION & INCOME INFORMATION",
     fields: [
       { key: "Business__Employement_Name", label: "Business /Employement Name" },
       { key: "Date_of_Incorporation", label: "Date of Incorporation" },
@@ -220,7 +220,7 @@ export const PD_SUMMARY_SECTIONS: readonly PdSummarySection[] = [
     ],
   },
   {
-    title: "APPLICANTE'S OTHER INCOME SOURCE INFROMATION APART FROM OWNED BUSINESS",
+    title: "APPLICANT'S OTHER INCOME SOURCE INFORMATION APART FROM OWNED BUSINESS",
     fields: [
       { key: "Total_Income_from_other_source_Business", label: "Total Income from other source" },
       { key: "Other_Income_Source", label: "Other Income Source" },

@@ -69,6 +69,13 @@ class LoanLeadResource extends JsonResource
             'pd_completed_by' => $this->userSummary($this->whenLoaded('pdCompletedBy')),
             'pd_details' => $isBanker && ! $fullAccess ? null : $this->pd_details,
             'created_at' => optional($this->created_at)->toIso8601String(),
+            // Reports ask for the timeline in bulk; every other caller omits it.
+            'status_history' => $this->when($request->boolean('include_history'), fn () => $this->statusHistory
+                ->map(static fn ($entry): array => [
+                    'id' => $entry->id,
+                    'to_status' => $entry->to_status,
+                    'created_at' => optional($entry->created_at)->toIso8601String(),
+                ])->values()->all()),
             'updated_at' => optional($this->updated_at)->toIso8601String(),
             // Banker-workspace-only flags. `full_access` is meaningful (and
             // always true) for every other role too, so the frontend can

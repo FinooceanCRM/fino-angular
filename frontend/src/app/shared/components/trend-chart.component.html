@@ -34,8 +34,8 @@
     }
   </svg>
   <div class="trend-chart__labels">
-    @for (point of plotted(); track point.label) {
-      <span>{{ point.label }}</span>
+    @for (label of axisLabels(); track $index) {
+      <span>{{ label }}</span>
     }
   </div>
 }

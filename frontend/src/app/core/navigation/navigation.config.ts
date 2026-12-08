@@ -67,6 +67,10 @@ const nodes: Record<string, NavNode> = {
   '/super-admin/audit-logs': { label: 'Audit Logs' },
   '/super-admin/audit-logs/:id': { label: 'Audit Log Details', parent: '/super-admin/audit-logs' },
   '/telecaller/verification': { label: 'Verification Desk' },
+  // These sit under a path segment that has no page of its own.
+  '/connector/leads/my-submitted': { label: 'My Submitted Leads', parent: '/connector/dashboard' },
+  '/vendor/certification/success/:id': { label: 'Certification Complete', parent: '/vendor/certification' },
+  '/vendor/certificate/:id': { label: 'Certificate', parent: '/vendor/certification' },
   '/manager/employees': { label: 'Employees' },
   '/manager/employees/:id': { label: 'Employee Details', parent: '/manager/employees' },
   '/manager/relationship-managers': { label: 'Relationship Managers' },

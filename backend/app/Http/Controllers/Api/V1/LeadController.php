@@ -52,6 +52,10 @@ class LeadController extends BaseApiController
             'direction' => $request->query('direction'),
         ], (int) $request->query('per_page', 15));
 
+        if ($request->boolean('include_history')) {
+            $paginator->getCollection()->load(['statusHistory' => fn ($q) => $q->orderBy('created_at')->orderBy('id')]);
+        }
+
         return $this->respondSuccess(
             LoanLeadResource::collection($paginator->items())->resolve($request),
             null,

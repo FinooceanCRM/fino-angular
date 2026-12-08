@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, OnInit } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -119,7 +119,7 @@ export interface FilterFieldConfig {
     `,
   ],
 })
-export class FilterBarComponent {
+export class FilterBarComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly fields = input.required<FilterFieldConfig[]>();
@@ -133,7 +133,14 @@ export class FilterBarComponent {
     Object.fromEntries(this.fields().map((field) => [field.key, ''])),
   );
 
-  protected readonly form = this.fb.nonNullable.group(this.defaults());
+  protected readonly form = this.fb.nonNullable.group<Record<string, FormControl<string>>>({});
+
+  /** Controls are built here, not in a field initialiser: required inputs are unset until now. */
+  ngOnInit(): void {
+    for (const key of Object.keys(this.defaults())) {
+      this.form.addControl(key, this.fb.nonNullable.control(''));
+    }
+  }
 
   protected submit(): void {
     this.apply.emit(this.form.getRawValue());

@@ -63,6 +63,14 @@ export const superAdminRoutes: Routes = [
       import('./users/employees/super-admin-employees.component').then((m) => m.SuperAdminEmployeesComponent),
   },
   {
+    path: 'network',
+    title: 'Connector networks — FINOOCEAN',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['super_admin'] },
+    loadComponent: () =>
+      import('./network/super-admin-network.component').then((m) => m.SuperAdminNetworkComponent),
+  },
+  {
     path: 'users/connectors',
     title: 'Connectors — FINOOCEAN',
     canActivate: [authGuard, roleGuard],
@@ -187,9 +195,7 @@ export const superAdminRoutes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['super_admin'] },
     loadComponent: () =>
-      import('./leads/lead-detail/super-admin-lead-detail.component').then(
-        (m) => m.SuperAdminLeadDetailComponent,
-      ),
+      import('@features/leads/detail/lead-detail.component').then((m) => m.LeadDetailComponent),
   },
   {
     // Bankers' "Request Full Details" access requests land here for
@@ -302,9 +308,7 @@ export const superAdminRoutes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['super_admin'] },
     loadComponent: () =>
-      import('./notifications/super-admin-notifications.component').then(
-        (m) => m.SuperAdminNotificationsComponent,
-      ),
+      import('@features/notifications/notifications.component').then((m) => m.NotificationsComponent),
   },
   {
     // Commissions module (connector/affiliate commission, payouts,

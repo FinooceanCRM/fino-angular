@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { AuthService } from '@core/services/auth.service';
 
@@ -95,7 +95,7 @@ import { profileLink } from './nav-items';
       .account-chevron {
         opacity: 0.85;
       }
-      @media (max-width: 720px) {
+      @media (max-width: 959.98px) {
         .account-text {
           display: none;
         }
@@ -118,7 +118,6 @@ import { profileLink } from './nav-items';
 })
 export class UserMenuComponent {
   protected readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
 
   protected readonly profile = computed(() => profileLink(this.auth));
 
@@ -133,7 +132,8 @@ export class UserMenuComponent {
 
   protected signOut(): void {
     this.auth.logout().subscribe(() => {
-      void this.router.navigate(['/auth/login']);
+      // A full load drops every cached list, so the next sign-in starts clean.
+      window.location.assign('/auth/login');
     });
   }
 }

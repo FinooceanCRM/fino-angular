@@ -84,7 +84,7 @@
         <span>
           <span class="lead-detail__label">Loan</span>
           <strong>
-            {{ data.lead.loan_type }} ·
+            {{ data.lead.loan_type | loanType }} ·
             {{ data.lead.loan_amount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
           </strong>
         </span>

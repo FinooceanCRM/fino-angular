@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '@core/services/auth.service';
+import { orDefault } from '@shared/utils/input-default';
 
 const PHONE = /^[0-9+\-\s()]{10,16}$/;
 
@@ -155,7 +156,7 @@ export class CustomerAuthComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly mode = input<'login' | 'register'>('login');
+  readonly mode = input<'login' | 'register', 'login' | 'register' | undefined>('login', { transform: orDefault<'login' | 'register'>('login') });
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

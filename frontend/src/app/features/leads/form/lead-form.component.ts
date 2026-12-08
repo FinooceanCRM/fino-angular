@@ -367,7 +367,7 @@ export class LeadFormComponent implements OnInit {
       // Required only for Personal Loan + Salaried — see setupConditionalBehaviour().
       net_salary: this.fb.control<number | null>(null, [Validators.min(1)]),
       salary_account_type: ['', Validators.required],
-      credit_score: this.fb.control<number | null>(700, [Validators.min(300), Validators.max(900)]),
+      credit_score: this.fb.control<number | null>(null, [Validators.min(300), Validators.max(900)]),
       tenure_months: [60, [Validators.required, Validators.min(1), Validators.max(360)]],
       purpose_of_loan: ['', Validators.required],
       gst_number: ['', [Validators.maxLength(15)]],
@@ -572,7 +572,7 @@ export class LeadFormComponent implements OnInit {
               monthly_income: lead.monthly_income ?? null,
               net_salary: details.net_salary ?? null,
               salary_account_type: details.salary_account_type ?? '',
-              credit_score: lead.credit_score ?? 700,
+              credit_score: lead.credit_score,
               tenure_months: lead.tenure_months ?? 60,
               purpose_of_loan: details.purpose_of_loan ?? '',
               gst_number: details.gst_number ?? '',

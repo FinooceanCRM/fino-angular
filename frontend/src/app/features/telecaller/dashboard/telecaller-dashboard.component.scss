@@ -34,6 +34,7 @@ app-dashboard-hero {
 
 .telecaller-dashboard__reminder-counts {
   display: flex;
+  flex-wrap: wrap; // five counters do not fit one phone row
   gap: var(--app-space-5);
 }
 

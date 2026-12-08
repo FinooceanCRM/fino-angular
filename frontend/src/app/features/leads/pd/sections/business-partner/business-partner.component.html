@@ -1,6 +1,6 @@
 <div [formGroup]="form()" class="pd-form__section">
 @if (pdVisible([{ field: 'Type_of_Customer', value: 'If Business/ Self employed' }])) {
-  <h3 class="pd-form__section-title">APPLICANTE's BUSINESS &amp; PARTNER INFORMATION</h3>
+  <h3 class="pd-form__section-title">APPLICANT's BUSINESS &amp; PARTNER INFORMATION</h3>
   <div class="pd-form__grid">
         @if (pdVisible([{ field: 'Type_of_Customer', value: 'If Business/ Self employed' }, { field: 'Partnership_Business', value: 'YES' }])) {
           <mat-form-field appearance="outline">
@@ -80,7 +80,7 @@
           </mat-form-field>
         }
   </div>
-  <h3 class="pd-form__section-title">APPLICANTE BUSINESS INCORPORATION &amp; INCOME INFORMATION</h3>
+  <h3 class="pd-form__section-title">APPLICANT BUSINESS INCORPORATION &amp; INCOME INFORMATION</h3>
   <div class="pd-form__grid">
         @if (pdVisible([{ field: 'Type_of_Customer', value: 'If Business/ Self employed' }, { field: 'Type_of_Business', value: 'PROPRITORSHIP' }, { field: 'Type_of_Business', value: 'PVT LTD / LLP' }])) {
           <mat-form-field appearance="outline">
@@ -101,7 +101,7 @@
           </mat-form-field>
         }
   </div>
-  <h3 class="pd-form__section-title">APPLICANTE'S OTHER INCOME SOURCE INFROMATION APART FROM OWNED BUSINESS</h3>
+  <h3 class="pd-form__section-title">APPLICANT'S OTHER INCOME SOURCE INFORMATION APART FROM OWNED BUSINESS</h3>
   <div class="pd-form__grid">
         @if (pdVisible([{ field: 'Type_of_Customer', value: 'If Business/ Self employed' }])) {
           <mat-form-field appearance="outline">

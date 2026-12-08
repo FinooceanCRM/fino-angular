@@ -64,7 +64,7 @@
 
       <ng-template appTableCell="loan" let-row>
         <div class="disb__loan">
-          <strong>{{ row.loan_type }}</strong>
+          <strong>{{ row.loan_type | loanType }}</strong>
           <span>{{ row.department_label }}</span>
         </div>
       </ng-template>

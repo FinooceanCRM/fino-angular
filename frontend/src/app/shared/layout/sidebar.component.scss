@@ -36,7 +36,9 @@ a.active-link {
   // gradient — repaint it to white, same fix as the topbar.
   --app-focus-outline-color: var(--tide-color-text-inverse);
 
-  ::ng-deep .mat-icon {
+  // Material colours the label and icon itself, so the link colour alone never reaches them.
+  ::ng-deep .mat-icon,
+  ::ng-deep .mdc-list-item__primary-text {
     color: var(--tide-color-text-inverse);
   }
 }

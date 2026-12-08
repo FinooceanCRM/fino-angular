@@ -81,7 +81,7 @@
       }
 
       <ng-template appTableCell="loan" let-row>
-        {{ row.loan_type }} · {{ row.loan_amount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
+        {{ row.loan_type | loanType }} · {{ row.loan_amount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
       </ng-template>
 
       <ng-template appTableCell="assignee" let-row>

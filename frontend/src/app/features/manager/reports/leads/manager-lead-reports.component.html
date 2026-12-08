@@ -63,7 +63,7 @@
   </mat-card-header>
   <mat-card-content>
     <app-table [columns]="columns" [rows]="filteredLeads()" emptyMessage="No leads in the selected range.">
-      <ng-template appTableCell="loan" let-row> {{ row.loan_type }} · ₹{{ row.loan_amount | number: '1.0-0' }} </ng-template>
+      <ng-template appTableCell="loan" let-row> {{ row.loan_type | loanType }} · ₹{{ row.loan_amount | number: '1.0-0' }} </ng-template>
       <ng-template appTableCell="status" let-row>
         <app-status-pill [label]="row.status_label" [colour]="row.status_colour" />
       </ng-template>

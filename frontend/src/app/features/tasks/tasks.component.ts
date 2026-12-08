@@ -25,6 +25,7 @@ import { TableColumn, TableComponent } from '@shared/components/table.component'
 import { TaskBucketNavComponent, computeTaskBucketCounts } from './task-bucket-nav/task-bucket-nav.component';
 import { TaskDetailDialogComponent } from './task-detail-dialog/task-detail-dialog.component';
 import { TaskFormDialogComponent, TaskFormDialogData } from './task-form-dialog/task-form-dialog.component';
+import { orDefault } from '@shared/utils/input-default';
 
 // The Tidewater mock's status pill only distinguishes three states —
 // Pending (amber) / Completed (green) / Overdue (red) — but the real
@@ -92,11 +93,11 @@ const TYPE_LABEL: Record<TaskActivityType, string> = { call: 'Call', meeting: 'M
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TasksComponent {
-  readonly type = input<TaskActivityType | null>(null);
-  readonly title = input('Tasks');
-  readonly subtitle = input('Your to-dos across leads and customers.');
-  readonly showHeader = input(true);
-  readonly showStats = input(true);
+  readonly type = input<TaskActivityType | null, TaskActivityType | null | undefined>(null, { transform: orDefault<TaskActivityType | null>(null) });
+  readonly title = input('Tasks', { transform: orDefault('Tasks') });
+  readonly subtitle = input('Your to-dos across leads and customers.', { transform: orDefault('Your to-dos across leads and customers.') });
+  readonly showHeader = input(true, { transform: orDefault(true) });
+  readonly showStats = input(true, { transform: orDefault(true) });
 
   /**
    * Emits the full, unfiltered task list every time it (re)loads. Purely

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -81,7 +81,7 @@ const STATUS_COLOUR: Record<TaskDisplayStatus, string> = {
   styleUrl: './relationship-manager-activity-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RelationshipManagerActivityListComponent {
+export class RelationshipManagerActivityListComponent implements OnInit {
   readonly type = input.required<TaskActivityType>();
 
   private readonly taskService = inject(TaskService);
@@ -117,7 +117,7 @@ export class RelationshipManagerActivityListComponent {
     { key: 'status', label: 'Status' },
   ];
 
-  constructor() {
+  ngOnInit(): void {
     this.reload();
   }
 

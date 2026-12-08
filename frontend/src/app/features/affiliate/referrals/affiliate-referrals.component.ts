@@ -11,6 +11,7 @@ import { PageHeaderComponent } from '@shared/components/page-header.component';
 import { StatusPillComponent } from '@shared/components/status-pill.component';
 import { TableCellDirective } from '@shared/components/table-cell.directive';
 import { TableColumn, TableComponent } from '@shared/components/table.component';
+import { loanTypeLabel } from '@features/super-admin/data/models/lead.model';
 
 /** Leads submitted through this affiliate's referral link. */
 @Component({
@@ -74,7 +75,7 @@ export class AffiliateReferralsComponent implements OnInit {
   protected readonly columns: TableColumn<AffiliateReferral>[] = [
     { key: 'reference', label: 'Reference' },
     { key: 'applicant_name', label: 'Applicant' },
-    { key: 'loan_type', label: 'Loan type' },
+    { key: 'loan_type', label: 'Loan type', formatter: (row) => loanTypeLabel(row.loan_type ?? '') },
     { key: 'status', label: 'Status' },
     { key: 'created_at', label: 'Submitted' },
   ];

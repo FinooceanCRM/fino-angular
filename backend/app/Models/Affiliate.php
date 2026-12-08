@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedOrNull;
 use App\Enums\AffiliateStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -37,8 +38,8 @@ class Affiliate extends Model
             'commission_rate' => 'decimal:2',
             'status' => AffiliateStatus::class,
             'email_verified_at' => 'datetime',
-            'payout_account_number' => 'encrypted',
-            'payout_ifsc_or_upi' => 'encrypted',
+            'payout_account_number' => EncryptedOrNull::class,
+            'payout_ifsc_or_upi' => EncryptedOrNull::class,
             'joined_at' => 'datetime',
         ];
     }

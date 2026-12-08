@@ -54,6 +54,7 @@ interface RoleRow {
 @Component({
   selector: 'app-super-admin-roles',
   standalone: true,
+  providers: [UserDataProvider],
   imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, TableComponent, UserRoleTabsComponent],
   templateUrl: './super-admin-roles.component.html',
   styleUrl: './super-admin-roles.component.scss',

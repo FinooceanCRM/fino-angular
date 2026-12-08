@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\BankCriteriaController;
 use App\Http\Controllers\Api\V1\BankerController;
 use App\Http\Controllers\Api\V1\ConnectorController;
+use App\Http\Controllers\Api\V1\ConnectorNetworkController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\CustomerDocumentController;
 use App\Http\Controllers\Api\V1\CustomerInteractionController;
@@ -194,6 +195,41 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('commissions', [ConnectorController::class, 'commissions'])->name('commissions');
                 Route::post('payouts', [ConnectorController::class, 'requestPayout'])->name('payouts.store');
                 Route::get('payouts', [ConnectorController::class, 'payoutHistory'])->name('payouts.index');
+
+                // Leadership network: scope is enforced in ConnectorNetworkService
+                // (own downline only), never from client-supplied ids.
+                Route::prefix('network')->name('network.')->group(function (): void {
+                    Route::get('overview', [ConnectorNetworkController::class, 'overview'])->name('overview');
+                    Route::get('root', [ConnectorNetworkController::class, 'root'])->name('root');
+                    Route::get('children', [ConnectorNetworkController::class, 'children'])->name('children');
+                    Route::get('search', [ConnectorNetworkController::class, 'search'])->name('search');
+                    Route::get('members/{member}', [ConnectorNetworkController::class, 'member'])
+                        ->whereNumber('member')->name('member');
+                    Route::get('members/{member}/path', [ConnectorNetworkController::class, 'path'])
+                        ->whereNumber('member')->name('member.path');
+                    Route::get('journey', [ConnectorNetworkController::class, 'journey'])->name('journey');
+                    Route::get('promotions', [ConnectorNetworkController::class, 'promotions'])->name('promotions');
+                    Route::get('growth', [ConnectorNetworkController::class, 'growth'])->name('growth');
+                    Route::get('activity', [ConnectorNetworkController::class, 'activity'])->name('activity');
+                    Route::get('performance', [ConnectorNetworkController::class, 'performance'])->name('performance');
+                    Route::get('referral', [ConnectorNetworkController::class, 'referral'])->name('referral');
+                });
+            });
+
+        // Administrator view of every connector network.
+        Route::prefix('super-admin/network')->name('super-admin.network.')
+            ->middleware('role:super_admin')
+            ->group(function (): void {
+                Route::get('overview', [ConnectorNetworkController::class, 'adminOverview'])->name('overview');
+                Route::get('children', [ConnectorNetworkController::class, 'children'])->name('children');
+                Route::get('search', [ConnectorNetworkController::class, 'search'])->name('search');
+                Route::get('members/{member}', [ConnectorNetworkController::class, 'member'])
+                    ->whereNumber('member')->name('member');
+                Route::get('members/{member}/path', [ConnectorNetworkController::class, 'path'])
+                    ->whereNumber('member')->name('member.path');
+                Route::get('promotions', [ConnectorNetworkController::class, 'promotions'])->name('promotions');
+                Route::get('growth', [ConnectorNetworkController::class, 'growth'])->name('growth');
+                Route::get('performance', [ConnectorNetworkController::class, 'performance'])->name('performance');
             });
 
         // Affiliate module (Phase 3). Independent of the reporting hierarchy,

@@ -176,10 +176,10 @@ import { loanIcon } from '../loan-images';
         </div>
         <div>
           <h4>Contact Us</h4>
-          <span appDecrypt>{{ site.address }}</span>
+          <span>{{ site.address }}</span>
           <a [href]="site.phoneHref">{{ site.phone }}</a>
           <a [href]="'mailto:' + site.email">{{ site.email }}</a>
-          <span appDecrypt>{{ site.hours }}</span>
+          <span>{{ site.hours }}</span>
           <h4 class="nl-h">Subscribe to Newsletter</h4>
           <span>Get latest updates and financial tips.</span>
           <app-newsletter-form />

@@ -63,6 +63,13 @@ export class TrendChartComponent {
     }));
   });
 
+  /** At most six evenly spaced axis labels; more than that cannot fit side by side. */
+  protected readonly axisLabels = computed(() => {
+    const points = this.points();
+    const every = Math.ceil(points.length / 6);
+    return points.filter((_, index) => (points.length - 1 - index) % every === 0).map((point) => point.label);
+  });
+
   protected readonly linePath = computed(() =>
     this.plotted()
       .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x},${point.y}`)

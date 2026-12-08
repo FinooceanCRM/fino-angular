@@ -60,6 +60,14 @@ export class ReportsComponent implements OnInit {
     }));
   });
 
+  protected teamLabel(key: string): string {
+    return key.split('_').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  }
+
+  protected statusLabel(status: string): string {
+    return this.report()?.by_status.find((row) => row.status === status)?.label ?? status;
+  }
+
   ngOnInit(): void {
     this.loading.set(true);
     this.reports.dashboard().subscribe({

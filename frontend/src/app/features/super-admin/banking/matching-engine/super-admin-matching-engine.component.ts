@@ -70,9 +70,8 @@ const AVATAR_PALETTE = [
  * Two distinct things live on this page:
  *
  * 1. A read-only overview (KPI tiles + `leads` table) built entirely from
- *    data that's already free to read — the mock `LeadDataProvider` (the
- *    same source `SuperAdminAssignedLeadsComponent` uses) and the real,
- *    already-loaded `BankingDataProvider` bank-product catalogue. Its
+ *    data that's already free to read — `LeadDataProvider` and the
+ *    `BankingDataProvider` bank-product catalogue. Its
  *    "Matches"/"Status" columns are derived by counting active bank
  *    products whose loan type matches each lead's — see `MatchingRow` above
  *    for exactly what that number does and doesn't represent. No API calls
@@ -82,10 +81,7 @@ const AVATAR_PALETTE = [
  *    matching engine", and it calls the real `POST leads/{lead}/match`
  *    endpoint (Phase 2) via `LeadService.runMatching`, which scores that
  *    lead server-side against every active bank product and persists the
- *    results; this page just displays what comes back. `leads` itself is
- *    still sourced from the mock `LeadDataProvider` (a later phase's work),
- *    so the selected lead's id may not resolve to a real backend lead until
- *    Leads itself goes real — a known gap, not something this phase covers.
+ *    results; this page just displays what comes back.
  *
  * Deliberately NOT done: looping `runMatching()` over every lead to produce
  * a real per-lead match count for the table above. The real endpoint
@@ -96,6 +92,7 @@ const AVATAR_PALETTE = [
 @Component({
   selector: 'app-super-admin-matching-engine',
   standalone: true,
+  providers: [LeadDataProvider, UserDataProvider],
   imports: [
     FormsModule,
     MatButtonModule,
@@ -182,6 +179,8 @@ export class SuperAdminMatchingEngineComponent {
       .map((user) => ({ id: user.id, name: user.name, email: user.email, role: user.role })),
   );
 
+  protected readonly loanTypeLabel = loanTypeLabel;
+
   protected initials(name: string): string {
     return initialsOf(name);
   }
@@ -197,17 +196,15 @@ export class SuperAdminMatchingEngineComponent {
       })
       .afterClosed()
       .subscribe((result) => {
-        if (result === undefined) {
+        if (!result) {
           return;
         }
 
-        this.leadData.assignBanker(row.lead.id, result);
-
-        this.snackBar.open(
-          result ? `${row.reference} assigned to ${result.name}.` : `${row.reference} is now unassigned.`,
-          'Dismiss',
-          { duration: 4000 },
-        );
+        this.leadData.assignBanker(row.lead.id, result.id).subscribe({
+          next: () =>
+            this.snackBar.open(`${row.reference} assigned to ${result.name}.`, 'Dismiss', { duration: 4000 }),
+          error: () => this.snackBar.open(`${row.reference} could not be assigned.`, 'Dismiss', { duration: 4000 }),
+        });
       });
   }
 

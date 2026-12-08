@@ -99,7 +99,7 @@
       </ng-template>
 
       <ng-template appTableCell="loan" let-row>
-        {{ loanTypeLabel(row.loan_type) }} · {{ row.loan_amount | number: '1.0-0' }}
+        {{ loanTypeLabel(row.loan_type) }} · ₹{{ row.loan_amount | number: '1.0-0' }}
       </ng-template>
 
       <ng-template appTableCell="status" let-row>

@@ -1,14 +1,17 @@
-/** "Today" for every mock dataset across this build — keeps date-range defaults consistent. */
-export const MOCK_TODAY = new Date('2026-08-15T23:59:59+05:30');
+/** `YYYY-MM-DD` in the user's own timezone (`toISOString` would give the UTC day). */
+function isoDay(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 export function defaultFrom(daysBack = 90): string {
-  const date = new Date(MOCK_TODAY);
+  const date = new Date();
   date.setDate(date.getDate() - daysBack);
-  return date.toISOString().slice(0, 10);
+  return isoDay(date);
 }
 
 export function defaultTo(): string {
-  return MOCK_TODAY.toISOString().slice(0, 10);
+  return isoDay(new Date());
 }
 
 export function inRange(iso: string | null, from: string, to: string): boolean {
@@ -66,10 +69,11 @@ export function bucketByMonth<T>(
   aggregate: (bucketItems: T[]) => number = (bucketItems) => bucketItems.length,
 ): { label: string; value: number }[] {
   const buckets: { label: string; value: number }[] = [];
+  const today = new Date();
 
   for (let offset = months - 1; offset >= 0; offset--) {
-    const monthStart = new Date(MOCK_TODAY.getFullYear(), MOCK_TODAY.getMonth() - offset, 1);
-    const monthEnd = new Date(MOCK_TODAY.getFullYear(), MOCK_TODAY.getMonth() - offset + 1, 0, 23, 59, 59, 999);
+    const monthStart = new Date(today.getFullYear(), today.getMonth() - offset, 1);
+    const monthEnd = new Date(today.getFullYear(), today.getMonth() - offset + 1, 0, 23, 59, 59, 999);
 
     const inBucket = items.filter((item) => {
       const iso = getDate(item);

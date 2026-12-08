@@ -31,6 +31,7 @@ import { EntityHeaderComponent } from '@shared/components/entity-header.componen
 import { TimelineComponent, TimelineEntry } from '@shared/components/timeline.component';
 
 import { STATUS_STEP_ICON, loanTypeLabel } from '../../data/models/lead-catalogue.model';
+import { orDefault } from '@shared/utils/input-default';
 
 /** Lead Details — read-only overview backed by the real `leads/:id` endpoint. */
 @Component({
@@ -53,9 +54,9 @@ import { STATUS_STEP_ICON, loanTypeLabel } from '../../data/models/lead-catalogu
 })
 export class ManagerLeadDetailComponent {
   /** Lets the same component serve both the Manager and RM route trees for its internal links. */
-  readonly basePath = input('/manager/leads');
+  readonly basePath = input('/manager/leads', { transform: orDefault('/manager/leads') });
   /** RM-scoped views have no dedicated assignment page — they reassign from the list instead. */
-  readonly showReassign = input(true);
+  readonly showReassign = input(true, { transform: orDefault(true) });
 
   private readonly route = inject(ActivatedRoute);
   private readonly leads = inject(LeadService);

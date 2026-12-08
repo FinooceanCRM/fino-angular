@@ -104,7 +104,7 @@ class AffiliateService extends BaseService
             ],
             'referral' => [
                 'code' => $affiliate->referral_code,
-                'link' => rtrim((string) config('app.frontend_url'), '/').'/ref/'.$affiliate->referral_code,
+                'link' => rtrim((string) config('app.frontend_url'), '/').'/refer/'.$affiliate->referral_code,
             ],
             'totals' => [
                 'referral_count' => $referralCounts['total'],

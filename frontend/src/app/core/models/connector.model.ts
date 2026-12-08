@@ -114,6 +114,10 @@ export interface ConnectorNetworkMember {
   status_label: string;
   status_colour: string;
   joined_at: string | null;
+  designation_level: number;
+  designation: string;
+  network_size: number;
+  connector_code: string;
 }
 
 export interface ConnectorCommission {

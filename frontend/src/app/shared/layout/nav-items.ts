@@ -31,6 +31,7 @@ export function roleNavItems(auth: AuthService): NavItem[] {
       { label: 'Connector dashboard', link: '/connector/dashboard', icon: 'dashboard' },
       { label: 'My Submitted Leads', link: '/connector/leads/my-submitted', icon: 'link' },
       { label: 'My network', link: '/connector/network', icon: 'hub' },
+      { label: 'Direct team', link: '/connector/network/team', icon: 'groups' },
       { label: 'Commissions', link: '/connector/commissions', icon: 'payments' },
       { label: 'Payouts', link: '/connector/payouts', icon: 'account_balance_wallet' },
       ...profileItem,
@@ -102,6 +103,8 @@ export function roleNavItems(auth: AuthService): NavItem[] {
       // accounting ledger) — routed since Phase 8 but never added to this
       // nav before, so it was only reachable by typing the URL directly.
       { label: 'Commissions', link: '/super-admin/commissions', icon: 'account_balance_wallet' },
+      // Connector leadership networks: every hierarchy, designations and promotions.
+      { label: 'Connector networks', link: '/super-admin/network', icon: 'hub' },
       // Real backend feature since Phase 0 (see AuditLogController /
       // AuditLogService) — the platform-wide audit trail.
       { label: 'Audit Logs', link: '/super-admin/audit-logs', icon: 'history' },
@@ -254,6 +257,14 @@ export function workspaceNavItems(auth: AuthService): NavItem[] {
       (item) => item.link !== '/tasks' && item.link !== '/banks' && item.link !== '/documents',
     );
   }
+
+  // Never offer a page the role is refused: these would only land on "Not authorised".
+  const hidden: string[] = [
+    ...(auth.hasRole('affiliate') ? ['/leads', '/banks'] : []),
+    ...(auth.hasRole('employee', 'banker') ? ['/reports'] : []),
+    ...(auth.hasRole('telecaller') ? ['/banks', '/reports'] : []),
+  ];
+  items = items.filter((item) => !hidden.includes(item.link));
 
   if (!auth.can('users.view')) {
     return items;

@@ -104,7 +104,7 @@ export class BreadcrumbService {
     const parts = path.split('/').filter(Boolean);
     for (const [pattern, node] of Object.entries(NAV_NODES)) {
       const want = pattern.split('/').filter(Boolean);
-      if (want.length === parts.length && want.every((w, i) => w.startsWith(':') || w === parts[i])) {
+      if (want.length === parts.length && want.every((w, i) => (w === ':id' ? /^\d+$/.test(parts[i]) : w.startsWith(':') || w === parts[i]))) {
         return { ...node, pattern };
       }
     }

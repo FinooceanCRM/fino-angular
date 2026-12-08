@@ -21,6 +21,7 @@ import { HorizontalBarListComponent } from '@shared/components/horizontal-bar-li
 import { TrendChartComponent, TrendPoint } from '@shared/components/trend-chart.component';
 
 import { SuperAdminReportsTabsComponent } from '../reports-tabs/super-admin-reports-tabs.component';
+import { LoanTypePipe } from '@shared/pipes/loan-type.pipe';
 
 const PILL_COLOUR_VAR: Record<string, string> = {
   default: 'var(--app-status-default-fg)',
@@ -34,7 +35,8 @@ const PILL_COLOUR_VAR: Record<string, string> = {
 @Component({
   selector: 'app-super-admin-lead-reports',
   standalone: true,
-  imports: [
+  providers: [LeadDataProvider],
+  imports: [LoanTypePipe, 
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,

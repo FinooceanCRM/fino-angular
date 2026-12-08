@@ -28,6 +28,7 @@ import {
   BankerCriteriaDetailsDialogComponent,
   BankerCriteriaDetailsDialogData,
 } from '../../banker/criteria/criteria-details-dialog/banker-criteria-details-dialog.component';
+import { LoanTypePipe } from '@shared/pipes/loan-type.pipe';
 
 export interface BankGroup {
   bankName: string;
@@ -50,7 +51,7 @@ export interface BankGroup {
 @Component({
   selector: 'app-bank-list',
   standalone: true,
-  imports: [
+  imports: [LoanTypePipe, 
     CurrencyPipe,
     MatButtonModule,
     MatCardModule,

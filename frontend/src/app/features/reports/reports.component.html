@@ -15,7 +15,7 @@
   @if ((data.team | keyvalue).length > 0) {
     <div class="reports__tiles">
       @for (entry of data.team | keyvalue; track entry.key) {
-        <app-stat-card icon="groups" [value]="entry.value" [label]="entry.key" />
+        <app-stat-card icon="groups" [value]="entry.value" [label]="teamLabel(entry.key)" />
       }
     </div>
   }
@@ -41,7 +41,7 @@
               <a [routerLink]="['/leads', lead.id]">{{ lead.reference }}</a> · {{ lead.applicant_name }}
             </span>
             <span matListItemLine>
-              {{ lead.loan_amount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} · {{ lead.status }}
+              {{ lead.loan_amount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} · {{ statusLabel(lead.status) }}
             </span>
           </mat-list-item>
         }

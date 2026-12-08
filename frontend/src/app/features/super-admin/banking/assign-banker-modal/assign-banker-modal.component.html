@@ -9,7 +9,6 @@
     <mat-form-field appearance="outline" class="assign-banker__select">
       <mat-label>Banker</mat-label>
       <mat-select [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
-        <mat-option [value]="null">Unassigned</mat-option>
         @for (banker of data.bankers; track banker.id) {
           <mat-option [value]="banker.id">{{ banker.name }}</mat-option>
         }
@@ -18,7 +17,7 @@
   </div>
 
   <button modal-actions mat-stroked-button type="button" (click)="dialogRef.close()">Cancel</button>
-  <button modal-actions mat-flat-button color="primary" class="tide-cta-pill" type="button" (click)="confirm()">
+  <button modal-actions mat-flat-button color="primary" class="tide-cta-pill" type="button" [disabled]="!selectedId()" (click)="confirm()">
     <mat-icon>check</mat-icon>
     Save assignment
   </button>

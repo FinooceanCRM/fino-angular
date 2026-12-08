@@ -42,14 +42,14 @@ import { PageHeroComponent } from '../shared/page-hero.component';
 
           <div class="ctl">
             <label for="rate">Interest Rate (p.a.)</label>
-            <div class="box"><input id="rate" type="number" inputmode="decimal" [min]="c.rate.min" [max]="c.rate.max" [step]="0.1" [value]="rate()" (input)="setRate($event)" /><span>%</span></div>
+            <div class="box"><input id="rate" type="number" inputmode="decimal" [min]="c.rate.min" [max]="c.rate.max" [step]="0.1" [value]="rate()" (input)="typeRate($event)" (blur)="settleRate($event)" /><span>%</span></div>
             <input class="rng" [style.--p]="pct(rate(), c.rate.min, c.rate.max)" type="range" [min]="c.rate.min" [max]="c.rate.max" [step]="c.rate.step" [value]="rate()" (input)="setRate($event)" aria-label="Interest rate slider" />
             <div class="ends"><span>{{ c.rate.min }}%</span><span>{{ c.rate.max }}%</span></div>
           </div>
 
           <div class="ctl">
             <label for="ten">Loan Tenure</label>
-            <div class="box"><input id="ten" type="number" inputmode="decimal" min="0.5" [max]="current().maxYears" step="0.5" [value]="years()" (input)="setYears($event)" /><span>{{ years() === 1 ? 'Year' : 'Years' }}</span></div>
+            <div class="box"><input id="ten" type="number" inputmode="decimal" min="0.5" [max]="current().maxYears" step="0.5" [value]="years()" (input)="typeYears($event)" (blur)="settleYears($event)" /><span>{{ years() === 1 ? 'Year' : 'Years' }}</span></div>
             <input class="rng" [style.--p]="pct(years(), 0.5, current().maxYears)" type="range" min="0.5" [max]="current().maxYears" step="0.5" [value]="years()" (input)="setYears($event)" aria-label="Tenure slider" />
             <div class="ends"><span>6 Months</span><span>{{ current().maxYears }} Years</span></div>
           </div>
@@ -308,7 +308,7 @@ export class WebsiteCalculatorComponent {
   /** The box takes up to 10 digits; it is only clamped to the minimum once the user leaves it, so typing is not interrupted. */
   protected typeAmount(e: Event): void {
     const el = e.target as HTMLInputElement;
-    const digits = el.value.replace(/D/g, '').slice(0, 10);
+    const digits = el.value.replace(/\D/g, '').slice(0, 10);
     if (el.value !== digits) el.value = digits;
     this.amount.set(Number(digits));
   }
@@ -321,6 +321,27 @@ export class WebsiteCalculatorComponent {
   protected setAmount(e: Event): void { this.amount.set(this.clamp(+(e.target as HTMLInputElement).value, CALC.amount.min, CALC.amount.max)); }
   protected setRate(e: Event): void { this.rate.set(this.clamp(+(e.target as HTMLInputElement).value, CALC.rate.min, CALC.rate.max)); }
   protected setYears(e: Event): void { this.years.set(this.clamp(+(e.target as HTMLInputElement).value, 0.5, this.current().maxYears)); }
+
+  /** Typed values apply only once they are in range, so "1" on the way to "10" is left alone. */
+  protected typeRate(e: Event): void {
+    const v = +(e.target as HTMLInputElement).value;
+    if (v >= CALC.rate.min && v <= CALC.rate.max) this.rate.set(v);
+  }
+
+  protected settleRate(e: Event): void {
+    this.setRate(e);
+    (e.target as HTMLInputElement).value = String(this.rate());
+  }
+
+  protected typeYears(e: Event): void {
+    const v = +(e.target as HTMLInputElement).value;
+    if (v >= 0.5 && v <= this.current().maxYears) this.years.set(v);
+  }
+
+  protected settleYears(e: Event): void {
+    this.setYears(e);
+    (e.target as HTMLInputElement).value = String(this.years());
+  }
 
   protected reset(): void {
     this.amount.set(CALC.amount.default);

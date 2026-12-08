@@ -28,6 +28,7 @@ import {
   ManagerReassignDialogComponent,
   ManagerReassignDialogResult,
 } from '../reassign-dialog/manager-reassign-dialog.component';
+import { orDefault } from '@shared/utils/input-default';
 
 const ROLE_LABEL: Record<string, string> = {
   relationship_manager: 'Relationship Manager',
@@ -86,23 +87,23 @@ const SOURCE_PREFIX: Record<string, string> = {
 })
 export class ManagerLeadStatusTableComponent {
   /** null = All Leads (also the only bucket that shows the extra status filter). */
-  readonly statuses = input<string[] | null>(null);
+  readonly statuses = input<string[] | null, string[] | null | undefined>(null, { transform: orDefault<string[] | null>(null) });
   readonly title = input.required<string>();
-  readonly subtitle = input('');
+  readonly subtitle = input('', { transform: orDefault('') });
   /** When set, further restricts the bucket to leads owned by this Relationship Manager (direct or via their Employees) — the RM-scoped views. */
-  readonly scopeToRelationshipManagerId = input<number | null>(null);
+  readonly scopeToRelationshipManagerId = input<number | null, number | null | undefined>(null, { transform: orDefault<number | null>(null) });
   /** When set, further restricts the bucket to leads owned by this Employee — the Employee-scoped "My Leads" view. */
-  readonly scopeToEmployeeId = input<number | null>(null);
+  readonly scopeToEmployeeId = input<number | null, number | null | undefined>(null, { transform: orDefault<number | null>(null) });
   /** When set, further restricts the bucket to leads matched to this Banker — the Banker-scoped "My Leads" view. */
-  readonly scopeToBankerId = input<number | null>(null);
+  readonly scopeToBankerId = input<number | null, number | null | undefined>(null, { transform: orDefault<number | null>(null) });
   /** When set, further restricts the bucket to leads created by this user — the Telecaller-scoped "My Submitted Leads" view. */
-  readonly scopeToCreatedBy = input<number | null>(null);
+  readonly scopeToCreatedBy = input<number | null, number | null | undefined>(null, { transform: orDefault<number | null>(null) });
   /** When set, further restricts the bucket to leads attributed to this Connector — the Connector-scoped "My Submitted Leads" view. */
-  readonly scopeToConnectorId = input<number | null>(null);
+  readonly scopeToConnectorId = input<number | null, number | null | undefined>(null, { transform: orDefault<number | null>(null) });
   /** Row-action "View" and the reassign pool both key off this — lets the same component serve both the Manager and RM route trees. */
-  readonly basePath = input('/manager/leads');
+  readonly basePath = input('/manager/leads', { transform: orDefault('/manager/leads') });
   /** Employees can see who a lead is assigned to but can't reassign it — hides the select column, bulk bar and row reassign action. */
-  readonly allowReassign = input(true);
+  readonly allowReassign = input(true, { transform: orDefault(true) });
 
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);

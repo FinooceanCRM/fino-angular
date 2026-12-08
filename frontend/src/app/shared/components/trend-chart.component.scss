@@ -35,6 +35,7 @@
   margin-top: var(--app-space-2);
   font-size: 0.7rem;
   color: var(--app-status-default-fg);
+  white-space: nowrap;
 }
 
 .trend-chart__empty {

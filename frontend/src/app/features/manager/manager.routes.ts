@@ -307,9 +307,7 @@ export const managerRoutes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['manager'] },
     loadComponent: () =>
-      import('./notifications/manager-notifications.component').then(
-        (m) => m.ManagerNotificationsComponent,
-      ),
+      import('@features/notifications/notifications.component').then((m) => m.NotificationsComponent),
   },
   {
     path: 'profile',

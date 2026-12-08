@@ -1,22 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
+
+import { AuditLogService } from '@core/services/audit-log.service';
 
 import { DashboardHeroComponent } from '@shared/components/dashboard-hero.component';
 import { StatCardAccent, StatCardComponent } from '@shared/components/stat-card.component';
 import { StatusPillColour, StatusPillComponent } from '@shared/components/status-pill.component';
 import { TimelineComponent, TimelineEntry } from '@shared/components/timeline.component';
 
-import { LEAD_STATUS_CATALOGUE } from '../data/models/lead.model';
-import { SuperAdminNotificationDropdownComponent } from '../notifications/notification-dropdown/super-admin-notification-dropdown.component';
+import { LEAD_STATUS_CATALOGUE, loanTypeLabel } from '../data/models/lead.model';
 import { bucketByMonth } from '../data/report-date-range.util';
-import { AuditLogDataProvider } from '../data/providers/audit-log-data.provider';
 import { CommissionDataProvider } from '../data/providers/commission-data.provider';
 import { LeadDataProvider } from '../data/providers/lead-data.provider';
 import { UserDataProvider } from '../data/providers/user-data.provider';
-
-const MOCK_TODAY = new Date('2026-08-15T10:00:00+05:30');
 
 interface KpiTile {
   icon: string;
@@ -81,14 +81,13 @@ function isSameCalendarDay(iso: string, reference: Date): boolean {
 }
 
 /**
- * Super Admin dashboard — every figure here is derived from the centralized
- * data providers (Users, Leads, Banking, Commissions, Audit Logs). Nothing
- * is hard-coded; a mutation made on any other page (create a user, mark a
- * payout paid, deactivate a bank product) shows up here on next render.
+ * Super Admin dashboard. Every figure is read from the API: users, leads,
+ * commissions and the audit trail.
  */
 @Component({
   selector: 'app-super-admin-dashboard',
   standalone: true,
+  providers: [LeadDataProvider, UserDataProvider],
   imports: [
     RouterLink,
     MatButtonModule,
@@ -96,7 +95,6 @@ function isSameCalendarDay(iso: string, reference: Date): boolean {
     DashboardHeroComponent,
     StatCardComponent,
     StatusPillComponent,
-    SuperAdminNotificationDropdownComponent,
     TimelineComponent,
   ],
   templateUrl: './super-admin-dashboard.component.html',
@@ -107,9 +105,20 @@ export class SuperAdminDashboardComponent {
   private readonly userData = inject(UserDataProvider);
   private readonly leadData = inject(LeadDataProvider);
   private readonly commissionData = inject(CommissionDataProvider);
-  private readonly auditLogData = inject(AuditLogDataProvider);
+  /** Loaded once per visit; the clock the "today" and "x ago" figures are measured against. */
+  private readonly now = new Date();
 
-  protected readonly asOfLabel = MOCK_TODAY.toLocaleString('en-IN', {
+  private readonly activity = toSignal(
+    inject(AuditLogService)
+      .list({ per_page: 5 })
+      .pipe(
+        map((result) => result.items),
+        catchError(() => of([])),
+      ),
+    { initialValue: [] },
+  );
+
+  protected readonly asOfLabel = this.now.toLocaleString('en-IN', {
     day: '2-digit',
     month: 'short',
     hour: 'numeric',
@@ -123,8 +132,8 @@ export class SuperAdminDashboardComponent {
 
   protected readonly kpis = computed<KpiTile[]>(() => {
     const leads = this.leadData.leads();
-    const todayCount = leads.filter((lead) => lead.created_at && isSameCalendarDay(lead.created_at, MOCK_TODAY)).length;
-    const yesterday = new Date(MOCK_TODAY);
+    const todayCount = leads.filter((lead) => lead.created_at && isSameCalendarDay(lead.created_at, this.now)).length;
+    const yesterday = new Date(this.now);
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayCount = leads.filter((lead) => lead.created_at && isSameCalendarDay(lead.created_at, yesterday)).length;
     const todayTrend =
@@ -240,7 +249,7 @@ export class SuperAdminDashboardComponent {
       .map((lead) => ({
         reference: lead.reference,
         applicant: lead.applicant_name,
-        loanType: lead.loan_type,
+        loanType: loanTypeLabel(lead.loan_type),
         amount: lead.loan_amount.toLocaleString('en-IN'),
         status: lead.status_label,
         statusColour: lead.status_colour as StatusPillColour,
@@ -249,10 +258,7 @@ export class SuperAdminDashboardComponent {
   );
 
   protected readonly recentActivities = computed<TimelineEntry[]>(() =>
-    [...this.auditLogData.entries()]
-      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-      .slice(0, 5)
-      .map((entry) => ({
+    this.activity().map((entry) => ({
         icon: ENTITY_ICON[entry.entity_type] ?? 'track_changes',
         title: `${entry.entity_type} ${entry.action}`,
         subtitle: `${entry.entity_label} — ${entry.description}`,
@@ -261,7 +267,7 @@ export class SuperAdminDashboardComponent {
   );
 
   private relativeTime(iso: string): string {
-    const minutes = Math.round((MOCK_TODAY.getTime() - new Date(iso).getTime()) / 60000);
+    const minutes = Math.round((this.now.getTime() - new Date(iso).getTime()) / 60000);
     if (minutes < 60) return `${minutes} min ago`;
     const hours = Math.round(minutes / 60);
     if (hours < 24) return `${hours} hr${hours === 1 ? '' : 's'} ago`;

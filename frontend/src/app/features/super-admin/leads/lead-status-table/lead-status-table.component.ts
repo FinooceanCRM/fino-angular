@@ -19,6 +19,7 @@ import { TableCellDirective } from '@shared/components/table-cell.directive';
 import { TableColumn, TableComponent } from '@shared/components/table.component';
 
 import { Lead, LEAD_STATUS_CATALOGUE, LOAN_TYPE_CATALOGUE } from '../../data/models/lead.model';
+import { orDefault } from '@shared/utils/input-default';
 
 /**
  * Reusable list page for one lead-status bucket (All / New / Assigned /
@@ -51,9 +52,9 @@ import { Lead, LEAD_STATUS_CATALOGUE, LOAN_TYPE_CATALOGUE } from '../../data/mod
 })
 export class LeadStatusTableComponent {
   /** null = All Leads (also the only bucket that shows the extra status filter). */
-  readonly statuses = input<string[] | null>(null);
+  readonly statuses = input<string[] | null, string[] | null | undefined>(null, { transform: orDefault<string[] | null>(null) });
   readonly title = input.required<string>();
-  readonly subtitle = input('');
+  readonly subtitle = input('', { transform: orDefault('') });
 
   private readonly fb = inject(FormBuilder);
   private readonly leads = inject(LeadService);

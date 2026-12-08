@@ -51,6 +51,26 @@ export const connectorRoutes: Routes = [
       ),
   },
   {
+    path: 'network/workspace',
+    title: 'Network workspace — FINOOCEAN',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['connector'] },
+    loadComponent: () =>
+      import('./network/network-workspace.component').then(
+        (m) => m.NetworkWorkspaceComponent,
+      ),
+  },
+  {
+    path: 'network/team',
+    title: 'Direct team — FINOOCEAN',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['connector'] },
+    loadComponent: () =>
+      import('./network/connector-team.component').then(
+        (m) => m.ConnectorTeamComponent,
+      ),
+  },
+  {
     path: 'commissions',
     title: 'My commissions — FINOOCEAN',
     canActivate: [authGuard, roleGuard],

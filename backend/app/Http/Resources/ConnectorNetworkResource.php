@@ -35,6 +35,10 @@ class ConnectorNetworkResource extends JsonResource
             'status_label' => $this->statusEnum()->label(),
             'status_colour' => $this->statusEnum()->colour(),
             'joined_at' => optional($this->joined_at)->toIso8601String(),
+            'designation_level' => (int) $this->designation_level,
+            'designation' => $this->designation()->label(),
+            'network_size' => (int) $this->network_size,
+            'connector_code' => \App\Services\ConnectorNetworkService::connectorCode((int) $this->user_id),
         ];
     }
 }

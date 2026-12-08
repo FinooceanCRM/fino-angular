@@ -33,4 +33,9 @@ export class SidebarComponent {
 
   protected readonly workspaceItems = computed(() => workspaceNavItems(this.auth));
   protected readonly roleItems = computed(() => roleNavItems(this.auth));
+
+  /** A link that is also the prefix of another menu link highlights only on its own page. */
+  protected isParent(link: string): boolean {
+    return [...this.roleItems(), ...this.workspaceItems()].some((item) => item.link.startsWith(`${link}/`));
+  }
 }

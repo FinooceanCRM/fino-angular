@@ -187,8 +187,6 @@ export const relationshipManagerRoutes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['relationship_manager'] },
     loadComponent: () =>
-      import('./notifications/relationship-manager-notifications.component').then(
-        (m) => m.RelationshipManagerNotificationsComponent,
-      ),
+      import('@features/notifications/notifications.component').then((m) => m.NotificationsComponent),
   },
 ];

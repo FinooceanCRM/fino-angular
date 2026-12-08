@@ -21,6 +21,7 @@ import { TableCellDirective } from '@shared/components/table-cell.directive';
 import { TableComponent } from '@shared/components/table.component';
 
 import { LeadViewDialogComponent } from '../view-dialog/lead-view-dialog.component';
+import { LoanTypePipe } from '@shared/pipes/loan-type.pipe';
 
 const ROLE_LABEL: Record<string, string> = {
   relationship_manager: 'Relationship Manager',
@@ -48,7 +49,7 @@ const SOURCE_PREFIX: Record<string, string> = {
 @Component({
   selector: 'app-lead-list',
   standalone: true,
-  imports: [
+  imports: [LoanTypePipe, 
     CurrencyPipe,
     DatePipe,
     MatButtonModule,

@@ -47,10 +47,10 @@ import { NavItem, primaryMobileNavItems } from './nav-items';
         bottom: 0;
         z-index: 100;
         box-sizing: border-box;
-        // Hard-clamp to the viewport: a CSS grid of five equal, zero-min
-        // tracks can never be pushed wider than the screen by its content
-        // (a flex row without min-width:0 on the container can, which was
-        // forcing a 30px horizontal scroll on every page).
+        /* Hard-clamp to the viewport: a CSS grid of five equal, zero-min */
+        /* tracks can never be pushed wider than the screen by its content */
+        /* (a flex row without min-width:0 on the container can, which was */
+        /* forcing a 30px horizontal scroll on every page). */
         width: 100%;
         max-width: 100vw;
         display: grid;
@@ -121,6 +121,14 @@ export class BottomNavComponent {
   protected shortLabel(item: NavItem): string {
     if (/dashboard/i.test(item.label)) {
       return 'Home';
+    }
+    const short: Record<string, string> = {
+      'Connector Commission': 'Connectors',
+      'Affiliate Commission': 'Affiliates',
+      'My network': 'Network',
+    };
+    if (short[item.label]) {
+      return short[item.label];
     }
     return item.label
       .replace(

@@ -142,7 +142,7 @@ import { HScrollDirective } from '../shared/h-scroll.directive';
       .script { font-family: Lora, serif; font-style: italic; font-size: 1.6rem; line-height: 1.25; color: #e6f0ff; margin: 30px 0 14px; max-width: 220px; }
       .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-family: Lora, serif; font-style: italic; } .checks .material-icons { color: #4dc4ff; margin-right: 8px; vertical-align: -5px; }
       .card { background: #fff; color: var(--fw-ink); border-radius: 12px; padding: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25); }
-      .card h3 { margin: 0 0 2px; font-size: 1.05rem; } .card__sub { margin: 0 0 10px; font-size: 0.78rem; color: var(--fw-muted); line-height: 1.4; }
+      .card h3 { margin: 0 0 2px; font-size: 1.05rem; } .card .card__sub { margin: 0 0 10px; font-size: 0.78rem; color: var(--fw-muted); line-height: 1.4; }
       .f { display: grid; border: 1px solid var(--fw-line-strong); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; background: #fff; } .f span { font-size: 0.72rem; font-weight: 600; }
       .f select { border: 0; outline: 0; background: transparent; font: 400 0.82rem Poppins, sans-serif; color: var(--fw-muted); padding: 2px 0; } .f:focus-within { border-color: var(--fw-blue); }
       .badges { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 10px 0 0; font-size: 0.68rem; color: var(--fw-muted); } .badges .material-icons { font-size: 14px; color: var(--fw-blue); margin-right: 3px; vertical-align: -3px; }

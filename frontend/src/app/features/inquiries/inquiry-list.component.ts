@@ -197,7 +197,12 @@ export class InquiryListComponent {
   protected readonly sortKey = signal<string>('created_at');
   protected readonly sortDir = signal<'asc' | 'desc'>('desc');
 
-  protected draft: InquiryFilters = {};
+  /** Every dropdown starts on its empty option; the API layer drops empty values. */
+  private static blank(extra: Partial<InquiryFilters> = {}): InquiryFilters {
+    return { loan_type: '', inquiry_status: '', source: '', offer_id: '', assignment: '', ...extra } as InquiryFilters;
+  }
+
+  protected draft: InquiryFilters = InquiryListComponent.blank();
 
   constructor() {
     this.api.meta().subscribe({ next: (m) => this.meta.set(m), error: () => undefined });
@@ -226,12 +231,12 @@ export class InquiryListComponent {
   }
 
   protected reset(): void {
-    this.draft = {};
+    this.draft = InquiryListComponent.blank();
     this.apply();
   }
 
   protected quick(filters: Partial<InquiryFilters>): void {
-    this.draft = { ...filters };
+    this.draft = InquiryListComponent.blank(filters);
     this.apply();
   }
 

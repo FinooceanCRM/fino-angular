@@ -114,7 +114,7 @@
                           <div class="bank-list__product-main">
                             <span class="bank-list__product-name">{{ product.product_name }}</span>
                             <span class="bank-list__product-meta">
-                              {{ product.loan_type }} ·
+                              {{ product.loan_type | loanType }} ·
                               {{ product.min_loan_amount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} –
                               {{
                                 product.max_loan_amount

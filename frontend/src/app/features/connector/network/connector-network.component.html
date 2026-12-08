@@ -1,0 +1,266 @@
+<div class="net">
+  <!-- ───────── header ───────── -->
+  <header class="net__head">
+    <div>
+      <h1>My Network</h1>
+      <p>Grow your team, track leadership progress and manage your connector network.</p>
+    </div>
+    <div class="net__actions">
+      <a mat-stroked-button routerLink="/connector/network/team"><mat-icon>list_alt</mat-icon> Direct team</a>
+      <button mat-flat-button type="button" class="primary" (click)="invite()">
+        <mat-icon>person_add</mat-icon> Invite connector
+      </button>
+    </div>
+  </header>
+
+  <!-- ───────── designation + next promotion ───────── -->
+  @if (overview(); as o) {
+    <app-designation-card [data]="o.designation" />
+  } @else if (overviewError()) {
+    <div class="err" role="alert">
+      <mat-icon>error_outline</mat-icon><span>{{ overviewError() }}</span>
+      <button type="button" (click)="loadOverview()">Retry</button>
+    </div>
+  } @else {
+    <div class="skeleton skeleton--hero" role="status" aria-label="Loading designation"></div>
+  }
+
+  <!-- ───────── KPIs ───────── -->
+  <section class="kpis" aria-label="Network statistics">
+    @if (overview()) {
+      @for (k of kpis(); track k.label) {
+        <article class="kpi">
+          <span class="kpi__icon" aria-hidden="true"><mat-icon>{{ k.icon }}</mat-icon></span>
+          <div class="kpi__body">
+            <span class="kpi__label">{{ k.label }}</span>
+            <strong class="kpi__value">{{ k.value }}</strong>
+            <span class="kpi__hint" [class.kpi__hint--up]="k.positive">{{ k.hint }}</span>
+          </div>
+        </article>
+      }
+    } @else if (!overviewError()) {
+      @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
+        <div class="skeleton skeleton--kpi"></div>
+      }
+    }
+  </section>
+
+  <!-- ───────── interactive hierarchy + details ───────── -->
+  <section class="card card--flush" aria-labelledby="tree-title">
+    <header class="card__head card__head--pad">
+      <div>
+        <h2 id="tree-title">Network hierarchy</h2>
+        <p>Click a connector for details. Drag to pan, scroll to zoom.</p>
+      </div>
+    </header>
+
+    <div class="treewrap" [class.treewrap--open]="selected()">
+      <app-network-tree
+        class="treewrap__tree"
+        [api]="treeApi"
+        [designations]="designationOptions()"
+        [maxGeneration]="overview()?.stats?.network_depth ?? 0"
+        [selectedId]="selected()?.id ?? null"
+        [showWorkspaceLink]="true"
+        height="560px"
+        (nodeSelected)="onNodeSelected($event)"
+        (openWorkspace)="openWorkspace()"
+        (inviteRequested)="invite()"
+      />
+      @if (selected()) {
+        <div class="treewrap__panel">
+          <app-network-member-panel
+            [member]="member()"
+            [loading]="memberLoading()"
+            [error]="memberError()"
+            (closed)="closePanel()"
+            (retry)="loadMember(selected()!.id)"
+          />
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ───────── leadership journey ───────── -->
+  <section class="card" aria-labelledby="journey-title">
+    <header class="card__head">
+      <div>
+        <h2 id="journey-title">Leadership journey</h2>
+        <p>Your path from Connector to Team Director. Designations follow how many generations deep your network grows.</p>
+      </div>
+    </header>
+    @if (journey(); as j) {
+      <app-leadership-journey [data]="j" />
+    } @else if (journeyError()) {
+      <div class="err" role="alert">
+        <mat-icon>error_outline</mat-icon><span>{{ journeyError() }}</span>
+        <button type="button" (click)="loadJourney()">Retry</button>
+      </div>
+    } @else {
+      <div class="skeleton skeleton--row"></div>
+    }
+  </section>
+
+  <!-- ───────── growth + activity ───────── -->
+  <div class="duo">
+    <section class="card" aria-labelledby="growth-title">
+      <header class="card__head">
+        <div>
+          <h2 id="growth-title">Network growth</h2>
+          <p>Total network size, last 6 months</p>
+        </div>
+        @if (growth(); as g) {
+          <span class="tag">{{ g.length ? g[g.length - 1].total : 0 }} connectors</span>
+        }
+      </header>
+      @if (growth(); as g) {
+        @if (g.length && g[g.length - 1].total > 0) {
+          <app-trend-chart [points]="growthPoints()" accent="secondary" />
+          <ul class="months">
+            @for (p of g; track p.month) {
+              <li><span>{{ p.label }}</span><strong>+{{ p.new }}</strong></li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">Growth appears here once connectors join your network.</p>
+        }
+      } @else if (growthError()) {
+        <div class="err" role="alert">
+          <mat-icon>error_outline</mat-icon><span>{{ growthError() }}</span>
+          <button type="button" (click)="loadGrowth()">Retry</button>
+        </div>
+      } @else {
+        <div class="skeleton skeleton--chart"></div>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="activity-title">
+      <header class="card__head">
+        <div>
+          <h2 id="activity-title">Recent network activity</h2>
+          <p>Joinings and promotions across your team</p>
+        </div>
+      </header>
+      @if (activity(); as events) {
+        @if (events.length) {
+          <ul class="feed">
+            @for (e of events; track e.at + e.connector_id + e.type) {
+              <li>
+                <span class="feed__icon feed__icon--{{ e.type }}" aria-hidden="true">
+                  <mat-icon>{{ e.type === 'promotion' ? 'military_tech' : 'person_add' }}</mat-icon>
+                </span>
+                <div>
+                  <strong>{{ e.title }}</strong>
+                  <span>{{ e.description }}</span>
+                </div>
+                <time [attr.datetime]="e.at">{{ e.at | date: 'd MMM, h:mm a' }}</time>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">No network activity yet. Invite a connector to get started.</p>
+        }
+      } @else if (activityError()) {
+        <div class="err" role="alert">
+          <mat-icon>error_outline</mat-icon><span>{{ activityError() }}</span>
+          <button type="button" (click)="loadActivity()">Retry</button>
+        </div>
+      } @else {
+        <div class="skeleton skeleton--chart"></div>
+      }
+    </section>
+  </div>
+
+  <!-- ───────── performance + invite ───────── -->
+  <div class="duo duo--wide">
+    <section class="card" aria-labelledby="perf-title">
+      <header class="card__head">
+        <div>
+          <h2 id="perf-title">Team performance</h2>
+          <p>Lead outcomes — your own, and your whole network's. Aggregate figures only.</p>
+        </div>
+      </header>
+
+      @if (performance(); as p) {
+        <div class="perf">
+          @for (block of [{ title: 'Personal', m: p.personal }, { title: 'Network', m: p.network }]; track block.title) {
+            <div class="perf__col">
+              <h3>{{ block.title }}</h3>
+              <dl>
+                <div><dt>Total leads</dt><dd>{{ block.m.total_leads | number }}</dd></div>
+                <div><dt>Pending</dt><dd>{{ block.m.pending_leads | number }}</dd></div>
+                <div><dt>Approved</dt><dd>{{ block.m.approved_leads | number }}</dd></div>
+                <div><dt>Rejected</dt><dd>{{ block.m.rejected_leads | number }}</dd></div>
+                <div><dt>Converted</dt><dd>{{ block.m.converted_leads | number }}</dd></div>
+                <div><dt>Conversion rate</dt><dd>{{ block.m.conversion_rate }}%</dd></div>
+              </dl>
+              <div class="perf__money">
+                <span>Loan disbursed</span><strong>{{ money(block.m.disbursed_amount) }}</strong>
+              </div>
+            </div>
+          }
+        </div>
+
+        <h3 class="sub">Monthly network leads</h3>
+        <div class="bars" role="img" aria-label="Monthly network leads">
+          @for (m of p.monthly; track m.month) {
+            <div class="bar">
+              <span class="bar__val">{{ m.leads }}</span>
+              <span class="bar__col"><i [style.height.%]="barHeight(m.leads)"></i></span>
+              <span class="bar__lab">{{ m.label }}</span>
+            </div>
+          }
+        </div>
+
+        @if (p.top_connectors.length) {
+          <h3 class="sub">Top performers in your network</h3>
+          <div class="table" role="table" aria-label="Top performers">
+            <div class="table__row table__row--head" role="row">
+              <span role="columnheader">Connector</span><span role="columnheader">Leads</span>
+              <span role="columnheader">Converted</span><span role="columnheader">Disbursed</span>
+            </div>
+            @for (t of p.top_connectors; track t.id) {
+              <div class="table__row" role="row">
+                <span role="cell"><strong>{{ t.name }}</strong><small>{{ t.connector_code }}</small></span>
+                <span role="cell">{{ t.leads }}</span>
+                <span role="cell">{{ t.converted }}</span>
+                <span role="cell">{{ money(t.disbursed_amount) }}</span>
+              </div>
+            }
+          </div>
+        }
+      } @else if (performanceError()) {
+        <div class="err" role="alert">
+          <mat-icon>error_outline</mat-icon><span>{{ performanceError() }}</span>
+          <button type="button" (click)="loadPerformance()">Retry</button>
+        </div>
+      } @else {
+        <div class="skeleton skeleton--chart"></div>
+      }
+    </section>
+
+    <section class="card card--invite" aria-labelledby="invite-title">
+      <header class="card__head">
+        <div>
+          <h2 id="invite-title">Grow your network</h2>
+          <p>Connectors who register with your code join your team automatically.</p>
+        </div>
+      </header>
+      @if (referral(); as r) {
+        <span class="invite__label">Your referral code</span>
+        <div class="invite__code">{{ r.code }}</div>
+        <span class="invite__label">Referral link</span>
+        <div class="invite__link">{{ r.link }}</div>
+        <div class="invite__actions">
+          <button mat-stroked-button type="button" (click)="copyLink()"><mat-icon>content_copy</mat-icon> Copy link</button>
+          <button mat-flat-button type="button" class="primary" (click)="invite()"><mat-icon>person_add</mat-icon> Invite</button>
+        </div>
+        <p class="invite__note">
+          Leadership designations are recognition milestones for developing your team — they do not change commissions.
+        </p>
+      } @else {
+        <div class="skeleton skeleton--row"></div>
+      }
+    </section>
+  </div>
+</div>

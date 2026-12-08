@@ -21,6 +21,8 @@ import { TrendChartComponent, TrendPoint } from '@shared/components/trend-chart.
 
 import { Lead, LEAD_STATUS_CATALOGUE, LOAN_TYPE_CATALOGUE } from '../../data/models/lead-catalogue.model';
 import { ManagerLeadsDataProvider } from '../../data/providers/manager-leads.provider';
+import { orDefault } from '@shared/utils/input-default';
+import { LoanTypePipe } from '@shared/pipes/loan-type.pipe';
 
 const PILL_COLOUR_VAR: Record<string, string> = {
   default: 'var(--app-status-default-fg)',
@@ -34,7 +36,7 @@ const PILL_COLOUR_VAR: Record<string, string> = {
 @Component({
   selector: 'app-manager-lead-reports',
   standalone: true,
-  imports: [
+  imports: [LoanTypePipe, 
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,
@@ -56,9 +58,9 @@ const PILL_COLOUR_VAR: Record<string, string> = {
 })
 export class ManagerLeadReportsComponent {
   /** When set, scopes the report to one Relationship Manager's leads — the RM-scoped view of this same page. */
-  readonly scopeToRelationshipManagerId = input<number | null>(null);
-  readonly title = input('Lead Reports');
-  readonly subtitle = input("Volume, status mix and loan-type breakdown of your team's lead pipeline.");
+  readonly scopeToRelationshipManagerId = input<number | null, number | null | undefined>(null, { transform: orDefault<number | null>(null) });
+  readonly title = input('Lead Reports', { transform: orDefault('Lead Reports') });
+  readonly subtitle = input("Volume, status mix and loan-type breakdown of your team's lead pipeline.", { transform: orDefault("Volume, status mix and loan-type breakdown of your team's lead pipeline.") });
 
   private readonly fb = inject(FormBuilder);
   private readonly leadData = inject(ManagerLeadsDataProvider);

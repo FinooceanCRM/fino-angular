@@ -49,7 +49,7 @@ const NAME_RE = /^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]*$/;
                 @if (bad('city')) { <small>{{ msg('city') || 'Enter your city (letters only).' }}</small> }</div>
               <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" tabindex="-1" autocomplete="off" formControlName="website" /></label></div>
               <label class="chk"><input type="checkbox" formControlName="privacy" />
-                <span>I agree to FINOOCEAN keeping these details and contacting me on this number. See the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+                <span>I agree to FINOOCEAN keeping these details and contacting me on this number. See the <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
               @if (bad('privacy')) { <small class="pv">Please tick this so we can keep your details.</small> }
               <button type="submit" class="go" [disabled]="busy()">{{ busy() ? 'Sending…' : 'Submit' }} <span class="material-icons">send</span></button>
               <button type="button" class="later" (click)="popup.closeCallback()">Not now</button>

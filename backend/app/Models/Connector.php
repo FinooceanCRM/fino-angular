@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedOrNull;
 use App\Enums\ConnectorStatus;
+use App\Exceptions\DomainException;
+use App\Support\ConnectorTree;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +36,10 @@ class Connector extends Model
         'gst_number',
         'referral_code',
         'referred_by_connector_id',
+        'network_depth',
+        'network_size',
+        'designation_level',
+        'promoted_at',
         'commission_rate',
         'status',
         'otp_code',
@@ -53,9 +60,45 @@ class Connector extends Model
             'otp_expires_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'joined_at' => 'datetime',
-            'payout_account_number' => 'encrypted',
-            'payout_ifsc_or_upi' => 'encrypted',
+            'promoted_at' => 'datetime',
+            'network_depth' => 'integer',
+            'network_size' => 'integer',
+            'designation_level' => 'integer',
+            'payout_account_number' => EncryptedOrNull::class,
+            'payout_ifsc_or_upi' => EncryptedOrNull::class,
         ];
+    }
+
+    /**
+     * Referral-tree integrity: no self-referrals and no cycles, enforced for
+     * every writer (registration, admin tools, future transfers) rather than
+     * trusting callers.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Connector $connector): void {
+            $parentId = $connector->referred_by_connector_id;
+
+            if ($parentId === null) {
+                return;
+            }
+
+            if ((int) $parentId === (int) $connector->user_id) {
+                throw new DomainException('A connector cannot refer themselves.', 422);
+            }
+
+            if ($connector->exists
+                && $connector->isDirty('referred_by_connector_id')
+                && in_array((int) $connector->user_id, ConnectorTree::chainFrom((int) $parentId), true)) {
+                throw new DomainException('This referral would create a circular network.', 422);
+            }
+        });
+    }
+
+    public function designation(): \App\Enums\ConnectorDesignation
+    {
+        return \App\Enums\ConnectorDesignation::tryFrom((int) $this->designation_level)
+            ?? \App\Enums\ConnectorDesignation::Connector;
     }
 
     public function statusEnum(): ConnectorStatus

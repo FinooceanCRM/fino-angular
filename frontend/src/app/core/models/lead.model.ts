@@ -301,6 +301,8 @@ export interface Lead {
   can_assign: boolean;
   /** Whether the current actor may complete the Full PD workflow — mirrors LoanLeadPolicy::submitPd() (Super Admin, Manager, Telecaller; false once pd_completed_at is set). */
   can_submit_pd: boolean;
+  /** Only present when the list is requested with `include_history`. */
+  status_history?: LeadStatusHistoryEntry[];
 }
 
 export interface LeadStatusHistoryEntry {
@@ -366,6 +368,7 @@ export interface LeadFilters {
   created_to?: string;
   /** Banker workspace only — which of the four lead buckets to return. */
   banker_bucket?: 'matched' | 'priority' | 'assigned' | 'submitted';
+  include_history?: number;
   page?: number;
   per_page?: number;
 }

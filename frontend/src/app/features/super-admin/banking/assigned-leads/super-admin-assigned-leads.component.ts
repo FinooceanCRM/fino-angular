@@ -24,6 +24,7 @@ import { AssignBankerModalComponent, AssignBankerModalData } from '../assign-ban
 @Component({
   selector: 'app-super-admin-assigned-leads',
   standalone: true,
+  providers: [LeadDataProvider, UserDataProvider],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
@@ -102,17 +103,15 @@ export class SuperAdminAssignedLeadsComponent {
       })
       .afterClosed()
       .subscribe((result) => {
-        if (result === undefined) {
+        if (!result) {
           return;
         }
 
-        this.leadData.assignBanker(row.id, result);
-
-        this.snackBar.open(
-          result ? `${row.reference} assigned to ${result.name}.` : `${row.reference} is now unassigned.`,
-          'Dismiss',
-          { duration: 4000 },
-        );
+        this.leadData.assignBanker(row.id, result.id).subscribe({
+          next: () =>
+            this.snackBar.open(`${row.reference} assigned to ${result.name}.`, 'Dismiss', { duration: 4000 }),
+          error: () => this.snackBar.open(`${row.reference} could not be assigned.`, 'Dismiss', { duration: 4000 }),
+        });
       });
   }
 }

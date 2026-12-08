@@ -38,6 +38,7 @@ interface TeamRow {
 @Component({
   selector: 'app-super-admin-performance-reports',
   standalone: true,
+  providers: [LeadDataProvider],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
@@ -71,7 +72,7 @@ export class SuperAdminPerformanceReportsComponent {
   });
 
   private readonly histories = computed(() =>
-    this.filteredLeads().map((lead) => ({ lead, history: this.leadData.historyFor(lead) })),
+    this.filteredLeads().map((lead) => ({ lead, history: lead.status_history ?? [] })),
   );
 
   protected readonly summary = computed(() => {

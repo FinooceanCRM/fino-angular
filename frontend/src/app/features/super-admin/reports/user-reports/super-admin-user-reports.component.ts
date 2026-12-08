@@ -26,6 +26,7 @@ import { TrendChartComponent, TrendPoint } from '@shared/components/trend-chart.
 @Component({
   selector: 'app-super-admin-user-reports',
   standalone: true,
+  providers: [UserDataProvider],
   imports: [
     DatePipe,
     ReactiveFormsModule,

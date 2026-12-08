@@ -15,6 +15,7 @@ import { LeadService } from '@core/services/lead.service';
 import { PageHeaderComponent } from '@shared/components/page-header.component';
 import { TableCellDirective } from '@shared/components/table-cell.directive';
 import { TableColumn, TableComponent } from '@shared/components/table.component';
+import { LoanTypePipe } from '@shared/pipes/loan-type.pipe';
 
 /**
  * The Disbursements / loan register — every disbursed LoanLead, the single
@@ -27,7 +28,7 @@ import { TableColumn, TableComponent } from '@shared/components/table.component'
 @Component({
   selector: 'app-accounts-disbursements',
   standalone: true,
-  imports: [
+  imports: [LoanTypePipe, 
     CurrencyPipe,
     DatePipe,
     ReactiveFormsModule,

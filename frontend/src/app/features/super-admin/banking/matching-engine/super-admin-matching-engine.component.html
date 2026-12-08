@@ -55,7 +55,7 @@
       <mat-select [ngModel]="displayedLeadId()" (ngModelChange)="selectedLeadId.set($event)">
         @for (lead of leads(); track lead.id) {
           <mat-option [value]="lead.id">
-            {{ lead.reference }} — {{ lead.applicant_name }} ({{ lead.loan_type }})
+            {{ lead.reference }} — {{ lead.applicant_name }} ({{ loanTypeLabel(lead.loan_type) }})
           </mat-option>
         }
       </mat-select>

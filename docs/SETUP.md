@@ -36,7 +36,7 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Health check: `GET http://localhost:8000/api/v1/health`
 
-Seeded accounts (password `Password123!`):
+Seeded accounts (password `12345678`):
 
 | Role | Email |
 | --- | --- |

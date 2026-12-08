@@ -12,6 +12,7 @@ import { TimelineComponent, TimelineEntry } from '@shared/components/timeline.co
 
 import { STATUS_STEP_ICON } from '../../data/models/lead-catalogue.model';
 import { BackButtonComponent } from '@shared/components/back-button.component';
+import { orDefault } from '@shared/utils/input-default';
 
 /** Lead Timeline — the full status-change history for one lead, from the real `leads/:id` endpoint. */
 @Component({
@@ -30,7 +31,7 @@ import { BackButtonComponent } from '@shared/components/back-button.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ManagerLeadTimelineComponent {
-  readonly basePath = input('/manager/leads');
+  readonly basePath = input('/manager/leads', { transform: orDefault('/manager/leads') });
 
   private readonly route = inject(ActivatedRoute);
   private readonly leads = inject(LeadService);

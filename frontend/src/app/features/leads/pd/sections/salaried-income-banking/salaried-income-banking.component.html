@@ -1,6 +1,6 @@
 <div [formGroup]="form()" class="pd-form__section">
 @if (pdVisible([{ field: 'LOAN_TYPE', value: 'Personal Loan' }, { field: 'Type_of_Customer', value: 'If Salaried' }])) {
-  <h3 class="pd-form__section-title">APPLICANTE SALARY TYPE &amp; BANK DETAILS</h3>
+  <h3 class="pd-form__section-title">APPLICANT SALARY TYPE &amp; BANK DETAILS</h3>
   <div class="pd-form__grid">
         @if (pdVisible([{ field: 'LOAN_TYPE', value: 'Personal Loan' }, { field: 'Type_of_Customer', value: 'If Salaried' }])) {
           <mat-form-field appearance="outline">
@@ -107,7 +107,7 @@
           </mat-form-field>
         }
   </div>
-  <h3 class="pd-form__section-title">APPLICANTE OTHER INCOME SOURCE INFORMATION</h3>
+  <h3 class="pd-form__section-title">APPLICANT OTHER INCOME SOURCE INFORMATION</h3>
   <div class="pd-form__grid">
         @if (pdVisible([{ field: 'Type_of_Customer', value: 'If Salaried' }, { field: 'LOAN_TYPE', value: 'Personal Loan' }])) {
           <mat-form-field appearance="outline">

@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Exceptions\DomainException;
 use App\Models\Connector;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * Self-service connector signup: no admin approval gate, but the account
@@ -28,14 +29,32 @@ class ConnectorRegistrationService extends BaseService
 
     private const REFERRAL_CODE_LENGTH = 8;
 
-    public function __construct(private readonly Msg91OtpService $msg91OtpService)
-    {
+    public function __construct(
+        private readonly Msg91OtpService $msg91OtpService,
+        private readonly ConnectorLeadershipService $leadership,
+    ) {
     }
 
     /**
      * @param array<string, mixed> $data
      */
     public function register(array $data): Connector
+    {
+        try {
+            return $this->registerInTransaction($data);
+        } catch (UniqueConstraintViolationException) {
+            // Two requests passed request validation at the same moment and one
+            // lost the unique-index race: answer like the validation rule would
+            // instead of a 500. The transaction rolled back, so no connector row,
+            // counter or notification was left behind.
+            throw new DomainException('This email or phone number is already registered.', 422);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function registerInTransaction(array $data): Connector
     {
         $otpRequired = (bool) config('connectors.otp_required');
 
@@ -73,6 +92,10 @@ class ConnectorRegistrationService extends BaseService
             ]);
 
             $connector->setRelation('user', $user);
+
+            // Same transaction: the parent link, depth/size updates and
+            // promotions commit (or roll back) together.
+            $this->leadership->onConnectorJoined($connector);
 
             return $connector;
         });
@@ -192,8 +215,13 @@ class ConnectorRegistrationService extends BaseService
             return null;
         }
 
+        // Resolved server-side from the code only; a client-supplied parent id
+        // is never accepted. Suspended/inactive inviters cannot grow a network.
         /** @var int|null $userId */
-        $userId = Connector::query()->where('referral_code', $inviteCode)->value('user_id');
+        $userId = Connector::query()
+            ->where('referral_code', trim($inviteCode))
+            ->whereNotIn('status', [ConnectorStatus::Suspended->value, ConnectorStatus::Inactive->value])
+            ->value('user_id');
 
         return $userId;
     }
